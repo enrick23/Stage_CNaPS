@@ -98,6 +98,23 @@ public class DictionnaireController {
         return repository.objetsCatalogue(code.trim());
     }
 
+    @GetMapping("/catalogue/applications/{code}/export")
+    public ResponseEntity<byte[]> exporterApplication(@PathVariable String code) throws IOException {
+        if (code == null || code.trim().isEmpty() || code.length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Code application invalide");
+        }
+        String appCode = code.trim().toUpperCase(Locale.ROOT);
+        Application app = repository.application(appCode);
+        byte[] fichier = excel.exporterApplication(appCode, app);
+        String nomFichier = "dictionnaire_" + appCode + ".xlsx";
+        return ResponseEntity.ok()
+                .contentType(XLSX)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(nomFichier, StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, HttpHeaders.CONTENT_DISPOSITION)
+                .body(fichier);
+    }
+
     /** Rattache tous les objets d'un APP_ID en conception sans le fusionner avec une autre application. */
     @PostMapping("/catalogue/applications/{appId}/rattachement")
     public ResponseEntity<Integer> rattacherApplication(
@@ -158,8 +175,10 @@ public class DictionnaireController {
                                            @RequestParam(required = false) String application) throws IOException {
         String s = verifierSchema(schema);
         String n = objet == null || objet.isEmpty() ? null : verifierNom(objet);
-        Application app = application == null || application.isEmpty() ? null : repository.application(application);
-        byte[] fichier = excel.exporter(s, n, app);
+        String appCode = application == null || application.trim().isEmpty()
+                ? null : application.trim().toUpperCase(Locale.ROOT);
+        Application app = appCode == null ? null : repository.application(appCode);
+        byte[] fichier = excel.exporter(s, n, appCode, app);
         String nomFichier = "dictionnaire_" + s + (n != null ? "_" + n : "") + ".xlsx";
         return ResponseEntity.ok()
                 .contentType(XLSX)

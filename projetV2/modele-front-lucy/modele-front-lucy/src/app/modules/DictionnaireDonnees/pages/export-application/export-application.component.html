@@ -1,0 +1,68 @@
+<section class="export-page">
+  <header class="export-heading">
+    <h1>Exporter</h1>
+  </header>
+
+  <p class="state-message" role="status" aria-live="polite" *ngIf="chargement">
+    Chargement des objets…
+  </p>
+  <p class="notice notice-error" role="alert" *ngIf="erreur">{{ erreur }}</p>
+  <p class="notice notice-success" role="status" aria-live="polite" *ngIf="succes">{{ succes }}</p>
+
+  <fieldset class="scope-options" *ngIf="application && !chargement">
+    <legend>Portée</legend>
+    <label>
+      <input type="radio" name="portee" [checked]="portee === 'APPLICATION'"
+        (change)="changerPortee('APPLICATION')" />
+      <span>Application entière</span>
+      <small>{{ application.nbObjets }} objet{{ application.nbObjets > 1 ? 's' : '' }}</small>
+    </label>
+    <label>
+      <input type="radio" name="portee" [checked]="portee === 'SCHEMA'"
+        (change)="changerPortee('SCHEMA')" />
+      <span>Un schéma</span>
+    </label>
+    <label>
+      <input type="radio" name="portee" [checked]="portee === 'OBJET'"
+        (change)="changerPortee('OBJET')" />
+      <span>Un objet</span>
+    </label>
+  </fieldset>
+
+  <div class="export-fields" *ngIf="application && !chargement">
+    <div class="field" *ngIf="portee === 'SCHEMA' || portee === 'OBJET'">
+      <label for="export-schema">Schéma</label>
+      <app-searchable-select
+        name="export-schema"
+        [options]="schemasDisponibles"
+        [value]="schema"
+        placeholder="Choisir un schéma"
+        searchPlaceholder="Rechercher un schéma…"
+        (valueChange)="changerSchema($event)">
+      </app-searchable-select>
+    </div>
+
+    <div class="field" *ngIf="portee === 'OBJET'">
+      <label for="export-objet">Objet</label>
+      <select id="export-objet" [(ngModel)]="objet" name="objet" [disabled]="!schema">
+        <option value="">Choisir un objet</option>
+        <option *ngFor="let objetOption of objetsDuSchema" [value]="objetOption.nom">
+          {{ objetOption.nom }}
+        </option>
+      </select>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Format</span>
+      <div class="readonly-format">Excel (.xlsx)</div>
+    </div>
+
+    <p class="export-count" role="status" aria-live="polite">
+      Le fichier contiendra {{ nombreObjets }} objet{{ nombreObjets > 1 ? 's' : '' }}.
+    </p>
+
+    <button type="button" class="button-primary" (click)="telecharger()" [disabled]="exportEnCours">
+      {{ exportEnCours ? 'Téléchargement…' : 'Télécharger l’export' }}
+    </button>
+  </div>
+</section>

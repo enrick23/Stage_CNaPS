@@ -258,6 +258,17 @@ export class DictionnaireService {
     });
   }
 
+  /** Export Excel complet d'une application : une feuille par schéma. */
+  exporterApplication(application: string): Observable<HttpResponse<Blob>> {
+    return this.http.get(
+      `${this.apiUrl}/catalogue/applications/${encodeURIComponent((application || '').trim())}/export`,
+      {
+        observe: 'response',
+        responseType: 'blob',
+      }
+    );
+  }
+
   /** Enregistre sur le poste le fichier reçu de exporter() (nom pris dans Content-Disposition si présent). */
   declencherTelechargement(res: HttpResponse<Blob>, nomParDefaut: string): void {
     const dispo = res.headers.get('Content-Disposition') ?? '';

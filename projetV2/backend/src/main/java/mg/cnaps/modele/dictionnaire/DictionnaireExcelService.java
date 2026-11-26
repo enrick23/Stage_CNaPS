@@ -22,7 +22,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -50,7 +53,12 @@ public class DictionnaireExcelService {
 
     /** @param nom objet unique, ou null pour tout le schéma */
     public byte[] exporter(String schema, String nom, Application application) throws IOException {
-        List<Objet> objets = repository.objets(schema, nom);
+        return exporter(schema, nom, application == null ? null : application.code, application);
+    }
+
+    /** Export par schéma avec filtre facultatif sur l'application. */
+    public byte[] exporter(String schema, String nom, String appCode, Application application) throws IOException {
+        List<Objet> objets = repository.objets(schema, nom, appCode);
         Map<String, List<Colonne>> colonnes = repository.colonnes(schema, nom).stream()
                 .collect(Collectors.groupingBy(c -> c.table));
         Map<String, List<Trigger>> triggers = repository.triggers(schema, nom).stream()
@@ -121,6 +129,115 @@ public class DictionnaireExcelService {
             wb.write(out);
             return out.toByteArray();
         }
+    }
+
+    /** Export d'une application entière : une feuille Excel par schéma. */
+    public byte[] exporterApplication(String appCode, Application application) throws IOException {
+        String code = appCode == null ? "" : appCode.trim().toUpperCase(Locale.ROOT);
+        List<Objet> objets = repository.objets(null, null, code);
+        Map<String, List<Objet>> parSchema = new LinkedHashMap<>();
+        for (Objet objet : objets) {
+            parSchema.computeIfAbsent(objet.schema, s -> new ArrayList<>()).add(objet);
+        }
+
+        try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            if (parSchema.isEmpty()) {
+                creerFeuilleVide(wb, "Dictionnaire");
+            } else {
+                for (Map.Entry<String, List<Objet>> entree : parSchema.entrySet()) {
+                    creerFeuilleApplication(wb, entree.getKey(), entree.getValue(), code, application);
+                }
+            }
+            wb.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    private void creerFeuilleApplication(Workbook wb, String schema, List<Objet> objets,
+                                         String appCode, Application application) {
+        String nomFeuille = nomFeuilleValide(schema);
+        Sheet sheet = wb.createSheet(nomFeuille);
+        CellStyle entete = style(wb, true);
+        CellStyle cellule = style(wb, false);
+
+        Row r0 = sheet.createRow(0);
+        for (int i = 0; i < ENTETES.length; i++) {
+            ecrire(r0, i, ENTETES[i], entete);
+            sheet.setColumnWidth(i, LARGEURS[i] * 256);
+        }
+        sheet.createFreezePane(0, 1);
+
+        String libelleApp = application == null
+                ? appCode
+                : application.libelle + " (" + application.code + ")";
+        int ligne = 1;
+        int debutApp = ligne;
+
+        Map<String, List<Colonne>> colonnes = repository.colonnes(schema, null).stream()
+                .collect(Collectors.groupingBy(c -> c.table));
+        Map<String, List<Trigger>> triggers = repository.triggers(schema, null).stream()
+                .collect(Collectors.groupingBy(t -> t.table));
+        Map<String, List<Sequence>> sequences = repository.sequences(schema, null).stream()
+                .collect(Collectors.groupingBy(s -> s.table));
+
+        for (Objet objet : objets) {
+            List<Colonne> cols = colonnes.getOrDefault(objet.nom, List.of());
+            if (cols.isEmpty()) continue;
+            int debut = ligne;
+            String descTable = objet.nom + ("VIEW".equals(objet.type) ? " (VUE)" : "")
+                    + (objet.description != null ? " : " + objet.description : "");
+            String seq = sequences.getOrDefault(objet.nom, List.of()).stream()
+                    .map(s -> s.nom).distinct().collect(Collectors.joining("\n"));
+            String trg = triggers.getOrDefault(objet.nom, List.of()).stream()
+                    .map(t -> schema + "." + t.nom + (t.description != null ? " : " + t.description : ""))
+                    .collect(Collectors.joining("\n"));
+
+            for (Colonne colonne : cols) {
+                Row r = sheet.createRow(ligne++);
+                ecrire(r, 0, ligne - 1 == debutApp ? libelleApp : "", cellule);
+                ecrire(r, 1, ligne - 1 == debut ? objet.schema : "", cellule);
+                ecrire(r, 2, ligne - 1 == debut ? descTable : "", cellule);
+                ecrire(r, 3, colonne.nom, cellule);
+                ecrire(r, 4, colonne.niveauSensibilite == null ? "" : String.valueOf(colonne.niveauSensibilite), cellule);
+                ecrire(r, 5, colonne.typeBase, cellule);
+                ecrire(r, 6, colonne.taille, cellule);
+                ecrire(r, 7, colonne.getContrainte(), cellule);
+                ecrire(r, 8, colonne.defaut, cellule);
+                String desc = colonne.description == null ? "" : colonne.description;
+                if (colonne.reference != null) desc += (desc.isEmpty() ? "" : " ") + "→ " + colonne.reference;
+                ecrire(r, 9, desc, cellule);
+                ecrire(r, 10, ligne - 1 == debut ? seq : "", cellule);
+                ecrire(r, 11, ligne - 1 == debut ? trg : "", cellule);
+                ecrire(r, 12, String.join(", ", colonne.index), cellule);
+                ecrire(r, 13, colonne.observation, cellule);
+            }
+            if (ligne - 1 > debut) {
+                for (int col : new int[]{1, 2, 10, 11}) {
+                    sheet.addMergedRegion(new CellRangeAddress(debut, ligne - 1, col, col));
+                }
+            }
+        }
+        if (ligne - 1 > debutApp) {
+            sheet.addMergedRegion(new CellRangeAddress(debutApp, ligne - 1, 0, 0));
+        }
+    }
+
+    private void creerFeuilleVide(Workbook wb, String nomFeuille) {
+        Sheet sheet = wb.createSheet(nomFeuilleValide(nomFeuille));
+        CellStyle entete = style(wb, true);
+        Row r0 = sheet.createRow(0);
+        for (int i = 0; i < ENTETES.length; i++) {
+            ecrire(r0, i, ENTETES[i], entete);
+            sheet.setColumnWidth(i, LARGEURS[i] * 256);
+        }
+        sheet.createFreezePane(0, 1);
+    }
+
+    private static String nomFeuilleValide(String schema) {
+        String nom = (schema == null ? "Dictionnaire" : schema.trim())
+                .replaceAll("[\\\\/*?:\\[\\]]", "_");
+        if (nom.isEmpty()) nom = "Dictionnaire";
+        return nom.length() > 31 ? nom.substring(0, 31) : nom;
     }
 
     private static void ecrire(Row r, int col, String valeur, CellStyle style) {

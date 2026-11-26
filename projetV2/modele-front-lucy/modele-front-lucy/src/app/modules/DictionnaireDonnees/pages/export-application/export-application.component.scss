@@ -1,0 +1,157 @@
+@use '../../styles/theme' as theme;
+
+:host {
+  display: block;
+}
+
+.export-page {
+  color: #1e293b;
+  @include theme.controls;
+}
+
+.export-heading {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: clamp(22px, 2.5vw, 28px);
+  }
+}
+
+.notice {
+  @include theme.alert;
+  margin: 0 0 16px;
+}
+
+.notice-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.notice-success {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.state-message {
+  color: var(--t2);
+}
+
+.scope-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  label {
+    @include theme.card;
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    align-items: center;
+    gap: 6px 10px;
+    min-height: 44px;
+    padding: 14px;
+    cursor: pointer;
+
+    input {
+      width: 18px;
+      height: 18px;
+      grid-row: 1 / 3;
+      accent-color: var(--b);
+    }
+
+    span {
+      font-weight: 700;
+    }
+
+    small {
+      color: var(--t2);
+    }
+  }
+}
+
+.export-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label,
+  .field-label {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  select {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+  }
+
+  select:disabled {
+    background: #f1f5f9;
+  }
+}
+
+.readonly-format {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+}
+
+.export-count {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: #475569;
+}
+
+.button-primary {
+  @include theme.primary-button;
+  justify-self: start;
+  min-height: 44px;
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+}
+
+@media (max-width: 900px) {
+  .scope-options,
+  .export-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .export-count {
+    grid-column: 1;
+  }
+}
