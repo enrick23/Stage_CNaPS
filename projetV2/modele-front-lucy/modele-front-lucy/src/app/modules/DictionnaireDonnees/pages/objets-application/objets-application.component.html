@@ -1,37 +1,99 @@
-<h2>Objets</h2>
+<section class="objets-page">
+  <header class="objets-heading">
+    <h1>Objets</h1>
+    <a class="button-primary" [routerLink]="['/dictionnaire', code, 'documenter']">
+      <span aria-hidden="true">+</span> Ajouter des objets
+    </a>
+  </header>
 
-<p role="status" aria-live="polite" *ngIf="chargement">Chargement des objets…</p>
-<p class="notice notice-error" role="alert" *ngIf="erreur">{{ erreur }}</p>
+  <p class="state-message" role="status" aria-live="polite" *ngIf="chargement">Chargement des objets…</p>
+  <div class="notice notice-error" role="alert" *ngIf="erreur">
+    {{ erreur }}
+    <button type="button" class="button-secondary" (click)="recharger()">Réessayer</button>
+  </div>
 
-<p *ngIf="!chargement && !erreur && objets.length === 0">Aucun objet documenté pour cette application.</p>
+  <ng-container *ngIf="!chargement && !erreur">
+    <form class="filters" (submit)="$event.preventDefault()" aria-label="Filtres des objets">
+      <div class="filter-field">
+        <label for="recherche-objet">Rechercher</label>
+        <input id="recherche-objet" type="search" placeholder="Nom ou description"
+          [ngModel]="recherche" (ngModelChange)="surRecherche($event)" name="recherche" autocomplete="off" />
+      </div>
+      <div class="filter-field">
+        <label for="type-objet">Type</label>
+        <select id="type-objet" [ngModel]="typeFiltre" (ngModelChange)="surType($event)" name="type">
+          <option value="">Tous les types</option>
+          <option value="TABLE">Table</option>
+          <option value="VIEW">Vue</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="oracle-objet">Dans Oracle</label>
+        <select id="oracle-objet" [ngModel]="oracleFiltre" (ngModelChange)="surOracle($event)" name="oracle">
+          <option value="">Tous</option>
+          <option value="CREE">Créée</option>
+          <option value="NON_CREE">Pas encore créée</option>
+        </select>
+      </div>
+    </form>
 
-<div class="table-scroll" *ngIf="objets.length > 0">
-  <table class="application-table">
-    <thead>
-      <tr>
-        <th>Objet</th>
-        <th>Type</th>
-        <th>Dans Oracle</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let obj of objets">
-        <td>
-          <a class="object-link" [routerLink]="['/dictionnaire', code, 'objets', obj.schema, obj.nom]">
-            {{ obj.schema }}.{{ obj.nom }}
-          </a>
-        </td>
-        <td>{{ obj.type === 'VIEW' ? 'Vue' : 'Table' }}</td>
-        <td>
-          <span class="status-badge"
-            [class.object-created]="obj.statut === 'CREE'"
-            [class.object-pending]="obj.statut === 'NON_CREE'">
-            {{ obj.statut === 'CREE' ? 'Créée' : 'Pas encore créée' }}
-          </span>
-        </td>
-        <td>{{ obj.description || '—' }}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+    <div class="empty-state" *ngIf="objets.length === 0">
+      <h2>Aucun objet documenté</h2>
+      <p *ngIf="statut === 'EN_CONCEPTION'">
+        Documentez le premier objet de cette application en conception.
+      </p>
+      <p *ngIf="statut !== 'EN_CONCEPTION'">
+        Cette application ne contient aucun objet dans le dictionnaire pour le moment.
+      </p>
+      <a class="button-primary"
+        *ngIf="statut === 'EXISTANTE_NON_DOCUMENTEE' || statut === 'EXISTANTE_DOCUMENTEE'"
+        [routerLink]="['/dictionnaire', code, 'documenter']">
+        Documenter avec l’IA
+      </a>
+      <a class="button-primary" *ngIf="statut === 'EN_CONCEPTION'"
+        [routerLink]="['/dictionnaire', code, 'documenter']">
+        Documenter le premier objet
+      </a>
+    </div>
+
+    <div class="empty-state" *ngIf="objets.length > 0 && objetsFiltres.length === 0">
+      <h2>Aucun objet trouvé</h2>
+      <p>Aucun objet ne correspond aux critères sélectionnés.</p>
+      <button type="button" class="button-secondary" (click)="reinitialiser()">Réinitialiser les filtres</button>
+    </div>
+
+    <div class="table-card" *ngIf="objetsFiltres.length > 0">
+      <div class="table-scroll">
+        <table class="objets-table">
+          <thead>
+            <tr>
+              <th scope="col">Objet</th>
+              <th scope="col">Type</th>
+              <th scope="col">Dans Oracle</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let objet of objetsFiltres">
+              <td>
+                <a class="object-link"
+                  [routerLink]="['/dictionnaire', code, 'objets', objet.schema, objet.nom]">
+                  {{ objet.schema }}.{{ objet.nom }}
+                </a>
+              </td>
+              <td>{{ objet.type === 'VIEW' ? 'Vue' : 'Table' }}</td>
+              <td>
+                <span class="status-badge"
+                  [class.object-created]="objet.statut === 'CREE'"
+                  [class.object-pending]="objet.statut === 'NON_CREE'">
+                  {{ objet.statut === 'CREE' ? 'Créée' : 'Pas encore créée' }}
+                </span>
+              </td>
+              <td>{{ objet.description || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</section>

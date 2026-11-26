@@ -97,8 +97,9 @@ export class FicheObjetPageComponent implements OnInit, OnDestroy {
   }
 
   editer(): void {
-    // Le mode (IA ou formulaire) est déduit du statut par l'onglet Documenter.
-    this.router.navigate(['/dictionnaire', this.application, 'documenter']);
+    this.router.navigate(['/dictionnaire', this.application, 'documenter'], {
+      queryParams: { objet: `${this.schema}.${this.objet}` },
+    });
   }
 
   exporter(): void {
