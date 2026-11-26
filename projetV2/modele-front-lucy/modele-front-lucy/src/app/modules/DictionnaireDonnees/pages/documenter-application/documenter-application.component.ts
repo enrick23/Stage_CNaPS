@@ -14,7 +14,12 @@ import { ApplicationContextService } from '../../services/application-context.se
       (enregistre)="surEnregistre($event)"
       (annule)="surAnnule()">
     </app-formulaire-objet>
-    <app-dictionnaire-documenter *ngIf="pret && !enConception && !objetInitial"></app-dictionnaire-documenter>
+    <app-assistant-ia
+      *ngIf="pret && !enConception && !objetInitial"
+      [application]="etatApplication"
+      (enregistre)="surEnregistre($event)"
+      (annule)="surAnnule()">
+    </app-assistant-ia>
   `,
 })
 export class DocumenterApplicationComponent implements OnInit, OnDestroy {

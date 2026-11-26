@@ -12,6 +12,7 @@ export class FormulaireObjetComponent implements OnChanges, OnDestroy {
   @Input() application: ApplicationCatalogue | null = null;
   @Input() objetInitial = '';
   @Input() modeEdition = false;
+  @Input() objetPreRempli: DicoFormulaireObjet | null = null;
   @Output() enregistre = new EventEmitter<DicoDetailObjet>();
   @Output() annule = new EventEmitter<void>();
 
@@ -43,6 +44,10 @@ export class FormulaireObjetComponent implements OnChanges, OnDestroy {
   constructor(private dico: DictionnaireService) {}
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes.objetPreRempli && this.objetPreRempli) {
+      this.appliquerFormulaire(this.objetPreRempli);
+      this.etape = 2;
+    }
     if (changes.application) {
       this.chargerSchemas();
     }
@@ -215,6 +220,21 @@ export class FormulaireObjetComponent implements OnChanges, OnDestroy {
         index: c.index ? c.index.join(', ') : '',
         observation: c.observation || '',
       })) : [this.nouvelleColonne()],
+    };
+  }
+
+  private appliquerFormulaire(formulaire: DicoFormulaireObjet): void {
+    this.formulaire = {
+      ...formulaire,
+      appCode: undefined,
+      appCodeRef: this.application?.code,
+      appLibelle: this.application?.libelle,
+      schema: formulaire.schema || '',
+      nomObjet: formulaire.nomObjet || '',
+      typeObjet: formulaire.typeObjet === 'VIEW' ? 'VIEW' : 'TABLE',
+      colonnes: formulaire.colonnes && formulaire.colonnes.length
+        ? formulaire.colonnes.map((colonne) => ({ ...colonne }))
+        : [this.nouvelleColonne()],
     };
   }
 

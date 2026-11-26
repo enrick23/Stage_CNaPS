@@ -1,0 +1,158 @@
+<section class="assistant-page">
+  <app-formulaire-objet
+    *ngIf="completerObjet"
+    [application]="application"
+    [objetPreRempli]="completerObjet"
+    (enregistre)="formulaireComplet($event)"
+    (annule)="formulaireAnnule()">
+  </app-formulaire-objet>
+
+  <ng-container *ngIf="!completerObjet">
+    <header class="assistant-heading" *ngIf="!reussite">
+      <div>
+        <p class="eyebrow">Assistant IA</p>
+        <h1>Documenter les objets</h1>
+      </div>
+    </header>
+
+    <nav class="steps" aria-label="Étapes de l’assistant IA" *ngIf="!reussite">
+      <button type="button" [class.active]="etape === 1" [attr.aria-current]="etape === 1 ? 'step' : null">1 Source</button>
+      <button type="button" [class.active]="etape === 2" [attr.aria-current]="etape === 2 ? 'step' : null">2 Vérifier</button>
+      <button type="button" [class.active]="etape === 3" [attr.aria-current]="etape === 3 ? 'step' : null">3 Enregistrer</button>
+    </nav>
+
+    <p class="notice notice-error" role="alert" *ngIf="erreur">{{ erreur }}</p>
+
+    <section class="step-card" *ngIf="!reussite && etape === 1">
+      <h2>Source</h2>
+      <div class="source-cards">
+        <button type="button" [class.active]="modeSource === 'fichiers'" (click)="choisirSource('fichiers')">
+          <strong>Fichiers</strong>
+          <span>Choisir des fichiers</span>
+        </button>
+        <button type="button" [class.active]="modeSource === 'code'" (click)="choisirSource('code')">
+          <strong>Code source</strong>
+          <span>Coller du code</span>
+        </button>
+        <button type="button" [class.active]="modeSource === 'oracle'" (click)="choisirSource('oracle')">
+          <strong>Table Oracle</strong>
+          <span>Choisir une table</span>
+        </button>
+      </div>
+
+      <div class="source-panel" *ngIf="modeSource === 'fichiers'">
+        <input id="ia-fichiers" type="file" multiple
+          accept=".java,.sql,.pls,.pks,.pkb,.trg,.ddl,.txt,.zip"
+          (change)="selectionnerFichiers($event)" />
+        <label class="button-secondary" for="ia-fichiers">Choisir des fichiers</label>
+        <ul *ngIf="fichiers.length">
+          <li *ngFor="let fichier of fichiers; let i = index">
+            {{ fichier.name }}
+            <button type="button" class="text-button" (click)="retirerFichier(i)">Retirer</button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="source-panel form-grid" *ngIf="modeSource === 'code'">
+        <div class="field">
+          <label for="ia-fichier-code">Nom du fichier</label>
+          <input id="ia-fichier-code" [(ngModel)]="nomFichierCode" name="nomFichierCode" />
+        </div>
+        <div class="field field-full">
+          <label for="ia-code">Code source</label>
+          <textarea id="ia-code" [(ngModel)]="codeSource" name="codeSource" rows="10"></textarea>
+        </div>
+      </div>
+
+      <div class="source-panel form-grid" *ngIf="modeSource === 'oracle'">
+        <div class="field">
+          <label for="ia-schema">Schéma Oracle</label>
+          <app-searchable-select
+            name="ia-schema"
+            [options]="schemas"
+            [value]="schemaOracle"
+            placeholder="Choisir un schéma"
+            (valueChange)="schemaOracle = $event">
+          </app-searchable-select>
+        </div>
+        <div class="field">
+          <label for="ia-objet-oracle">Objet Oracle</label>
+          <input id="ia-objet-oracle" [(ngModel)]="nomObjetOracle" name="nomObjetOracle" />
+        </div>
+      </div>
+
+      <button type="button" class="button-primary" (click)="lancerAnalyse()" [disabled]="chargement">
+        {{ chargement ? 'Analyse en cours…' : 'Analyser' }}
+      </button>
+    </section>
+
+    <section class="step-card" *ngIf="!reussite && etape === 2">
+      <h2>Vérifier</h2>
+      <div class="table-scroll" *ngIf="analyse && analyse.objets.length">
+        <table class="verify-table">
+          <thead><tr><th>Objet</th><th>Type</th><th>État</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let objet of analyse.objets">
+              <td>
+                <label>
+                  <input type="checkbox"
+                    [checked]="selectionnes.has(objet)"
+                    [disabled]="objet.dejaDocumente"
+                    (change)="basculerSelection(objet, $event)" />
+                  {{ objet.formulaire.schema }}.{{ objet.formulaire.nomObjet }}
+                </label>
+              </td>
+              <td>{{ objet.formulaire.typeObjet === 'VIEW' ? 'Vue' : 'Table' }}</td>
+              <td>
+                <span class="badge badge-created" *ngIf="objet.existeEnBase && !objet.dejaDocumente">Existe dans Oracle</span>
+                <span class="badge badge-pending" *ngIf="!objet.existeEnBase">Nouveau</span>
+                <span class="badge badge-documented" *ngIf="objet.dejaDocumente">Déjà documenté</span>
+              </td>
+              <td>
+                <button type="button" class="text-button" (click)="completer(objet)">Compléter</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p *ngIf="analyse && !analyse.objets.length">Aucun objet n’a été détecté.</p>
+
+      <footer class="form-actions">
+        <button type="button" class="button-secondary" (click)="precedent()">Précédent</button>
+        <button type="button" class="button-primary" [disabled]="!selectionnes.size"
+          (click)="etape = 3">
+          Suivant : enregistrer ({{ selectionnes.size }} objet{{ selectionnes.size > 1 ? 's' : '' }})
+        </button>
+      </footer>
+    </section>
+
+    <section class="step-card" *ngIf="!reussite && etape === 3">
+      <h2>Enregistrer</h2>
+      <p>Les objets suivants seront écrits dans le dictionnaire :</p>
+      <ul class="lot-list">
+        <li *ngFor="let objet of analyse?.objets">
+          <ng-container *ngIf="selectionnes.has(objet)">
+            {{ objet.formulaire.schema }}.{{ objet.formulaire.nomObjet }}
+            — {{ objet.formulaire.typeObjet === 'VIEW' ? 'Vue' : 'Table' }}
+          </ng-container>
+        </li>
+      </ul>
+      <footer class="form-actions">
+        <button type="button" class="button-secondary" (click)="precedent()">Précédent</button>
+        <button type="button" class="button-primary" [disabled]="enregistrementEnCours" (click)="enregistrerLot()">
+          {{ enregistrementEnCours ? 'Enregistrement…' : 'Enregistrer ' + selectionnes.size + ' objet(s)' }}
+        </button>
+      </footer>
+    </section>
+
+    <section class="success-state" *ngIf="reussite">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <h2>Objets enregistrés</h2>
+      <p>{{ sauvegardes.length }} objet(s) ont été enregistrés pour « {{ application?.libelle }} ».</p>
+      <div class="success-actions">
+        <button type="button" class="button-primary" (click)="voirObjets()">Voir les objets</button>
+        <button type="button" class="button-secondary" (click)="documenterAutres()">Documenter d’autres objets</button>
+      </div>
+    </section>
+  </ng-container>
+</section>

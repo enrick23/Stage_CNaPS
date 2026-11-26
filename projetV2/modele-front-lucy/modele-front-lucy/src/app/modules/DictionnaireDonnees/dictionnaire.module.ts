@@ -21,6 +21,7 @@ import { NouvelleApplicationComponent } from './pages/nouvelle-application/nouve
 import { RedirectionDocumenterComponent } from './pages/redirection-documenter/redirection-documenter.component';
 import { FicheObjetPageComponent } from './pages/fiche-objet-page/fiche-objet-page.component';
 import { FormulaireObjetComponent } from './components/formulaire-objet/formulaire-objet.component';
+import { AssistantIaComponent } from './components/assistant-ia/assistant-ia.component';
 
 @NgModule({
   declarations: [
@@ -35,6 +36,7 @@ import { FormulaireObjetComponent } from './components/formulaire-objet/formulai
     FicheObjetComponent,
     FicheObjetPageComponent,
     FormulaireObjetComponent,
+    AssistantIaComponent,
     ListeApplicationsComponent,
     ApplicationShellComponent,
     ObjetsApplicationComponent,
