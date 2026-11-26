@@ -20,6 +20,7 @@ import { ExportApplicationComponent } from './pages/export-application/export-ap
 import { NouvelleApplicationComponent } from './pages/nouvelle-application/nouvelle-application.component';
 import { RedirectionDocumenterComponent } from './pages/redirection-documenter/redirection-documenter.component';
 import { FicheObjetPageComponent } from './pages/fiche-objet-page/fiche-objet-page.component';
+import { FormulaireObjetComponent } from './components/formulaire-objet/formulaire-objet.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { FicheObjetPageComponent } from './pages/fiche-objet-page/fiche-objet-pa
     ExportComponent,
     FicheObjetComponent,
     FicheObjetPageComponent,
+    FormulaireObjetComponent,
     ListeApplicationsComponent,
     ApplicationShellComponent,
     ObjetsApplicationComponent,

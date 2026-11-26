@@ -3,17 +3,25 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, Subscription } from 'rxjs';
 import { ApplicationContextService } from '../../services/application-context.service';
 
-/**
- * Onglet « Documenter » (version provisoire de T16, remplacée par T20 et T21).
- * Héberge l'ancien DocumenterComponent : le mode n'est plus choisi par l'admin mais déduit du statut
- * (application existante -> assistant IA, application en conception -> formulaire).
- */
 @Component({
   selector: 'app-dictionnaire-documenter-application',
-  template: '<app-dictionnaire-documenter *ngIf="pret"></app-dictionnaire-documenter>',
+  template: `
+    <app-formulaire-objet
+      *ngIf="pret && (enConception || objetInitial)"
+      [application]="etatApplication"
+      [objetInitial]="objetInitial"
+      [modeEdition]="!!objetInitial"
+      (enregistre)="surEnregistre($event)"
+      (annule)="surAnnule()">
+    </app-formulaire-objet>
+    <app-dictionnaire-documenter *ngIf="pret && !enConception && !objetInitial"></app-dictionnaire-documenter>
+  `,
 })
 export class DocumenterApplicationComponent implements OnInit, OnDestroy {
   pret = false;
+  enConception = false;
+  objetInitial = '';
+  etatApplication: any = null;
   private abonnement?: Subscription;
 
   constructor(
@@ -29,21 +37,20 @@ export class DocumenterApplicationComponent implements OnInit, OnDestroy {
           this.pret = false;
           return;
         }
-        const mode = etat.application.statut === 'EN_CONCEPTION' ? 'formulaire' : 'ia';
-        const code = etat.application.code;
-        if (params.get('mode') !== mode || (params.get('application') || '').toUpperCase() !== code) {
-          this.pret = false;
-          this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: { mode, application: code },
-            queryParamsHandling: 'merge',
-            replaceUrl: true,
-          });
-          return;
-        }
+        this.etatApplication = etat.application;
+        this.enConception = etat.application.statut === 'EN_CONCEPTION';
+        this.objetInitial = params.get('objet') || '';
         this.pret = true;
       }
     );
+  }
+
+  surEnregistre(_detail: any): void {
+    this.contexte.rafraichir(this.etatApplication ? this.etatApplication.code : undefined);
+  }
+
+  surAnnule(): void {
+    this.router.navigate(['../objets'], { relativeTo: this.route });
   }
 
   ngOnDestroy(): void {

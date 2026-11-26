@@ -1,0 +1,141 @@
+<section class="formulaire-page" aria-live="polite">
+  <header class="form-heading" *ngIf="!succes">
+    <div>
+      <p class="eyebrow">{{ enConception ? 'Application en conception' : 'Documenter un objet' }}</p>
+      <h1>{{ modeEdition ? 'Modifier l’objet' : 'Documenter un objet' }}</h1>
+    </div>
+  </header>
+
+  <p class="notice notice-warning" *ngIf="enConception && !succes">
+    Cette application n’existe pas encore dans le référentiel. Quand elle sera créée, rattachez-la à son code.
+  </p>
+  <p class="notice notice-error" role="alert" *ngIf="erreur">{{ erreur }}</p>
+
+  <div class="success-state" *ngIf="succes">
+    <span class="success-icon" aria-hidden="true">✓</span>
+    <h2>Objet documenté</h2>
+    <p *ngIf="detailEnregistre">
+      « {{ detailEnregistre.objet.schema }}.{{ detailEnregistre.objet.nom }} » a été enregistré.
+    </p>
+    <div class="success-actions">
+      <button type="button" class="button-primary" (click)="documenterAutre()">Documenter un autre objet</button>
+      <button type="button" class="button-secondary" (click)="voirObjets()">Voir les objets</button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!succes">
+    <nav class="steps" aria-label="Étapes du formulaire">
+      <button type="button" [class.active]="etape === 1" [attr.aria-current]="etape === 1 ? 'step' : null" (click)="allerA(1)">
+        Schéma {{ enConception || modeEdition ? '✓' : '' }}
+      </button>
+      <button type="button" [class.active]="etape === 2" [attr.aria-current]="etape === 2 ? 'step' : null" (click)="allerA(2)">
+        2 Définition
+      </button>
+      <button type="button" [class.active]="etape === 3" [attr.aria-current]="etape === 3 ? 'step' : null" (click)="allerA(3)">
+        3 Colonnes
+      </button>
+      <button type="button" [class.active]="etape === 4" [attr.aria-current]="etape === 4 ? 'step' : null" (click)="allerA(4)">
+        4 Séquences et triggers
+      </button>
+    </nav>
+
+    <p class="loading" *ngIf="chargementObjet">Chargement de l’objet…</p>
+    <form (ngSubmit)="enregistrer()" novalidate *ngIf="!chargementObjet">
+      <section class="step-card" *ngIf="etape === 1">
+        <h2>Schéma Oracle</h2>
+        <label for="schema-objet">Schéma</label>
+        <app-searchable-select
+          name="schema"
+          [options]="schemas"
+          [value]="formulaire.schema"
+          placeholder="Sélectionner un schéma"
+          searchPlaceholder="Rechercher un schéma…"
+          [disabled]="chargementSchemas"
+          (valueChange)="formulaire.schema = $event">
+        </app-searchable-select>
+      </section>
+
+      <section class="step-card" *ngIf="etape === 2">
+        <h2>Définition</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="schema-lecture">Schéma</label>
+            <input id="schema-lecture" [value]="formulaire.schema" readonly />
+          </div>
+          <div class="field">
+            <label for="nom-objet">Nom de l’objet *</label>
+            <input id="nom-objet" [(ngModel)]="formulaire.nomObjet" name="nomObjet" autocomplete="off" />
+          </div>
+          <fieldset class="field">
+            <legend>Type</legend>
+            <label><input type="radio" name="typeObjet" [(ngModel)]="formulaire.typeObjet" value="TABLE" /> Table</label>
+            <label><input type="radio" name="typeObjet" [(ngModel)]="formulaire.typeObjet" value="VIEW" /> Vue</label>
+          </fieldset>
+          <label class="checkbox-field" *ngIf="formulaire.typeObjet === 'TABLE'">
+            <input type="checkbox" [(ngModel)]="formulaire.flagRef" name="flagRef" />
+            Table de référentiel
+          </label>
+          <div class="field field-full">
+            <label for="description-objet">Description</label>
+            <textarea id="description-objet" [(ngModel)]="formulaire.description" name="descriptionObjet" rows="3"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="step-card" *ngIf="etape === 3">
+        <div class="step-heading">
+          <h2>Colonnes</h2>
+          <button type="button" class="button-secondary" (click)="ajouterColonne()">Ajouter une colonne</button>
+        </div>
+        <div class="table-scroll">
+          <table class="columns-table">
+            <thead>
+              <tr><th>#</th><th>Nom *</th><th>Type</th><th>Taille</th><th>Contrainte</th><th>Sensibilité</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let colonne of formulaire.colonnes; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td><input [(ngModel)]="colonne.nom" [name]="'colNom' + i" aria-label="Nom de la colonne" /></td>
+                <td><app-searchable-select [options]="typesDisponibles" [value]="colonne.typeBase" (valueChange)="colonne.typeBase = $event"></app-searchable-select></td>
+                <td><input [(ngModel)]="colonne.taille" [name]="'colTaille' + i" aria-label="Taille" /></td>
+                <td><app-searchable-select [options]="contraintesDisponibles" [value]="colonne.contrainte" placeholder="Aucune" (valueChange)="colonne.contrainte = $event"></app-searchable-select></td>
+                <td><app-searchable-select [options]="niveauxSensibilite" valueField="valeur" labelField="libelle" [value]="colonne.niveauSensibilite" (valueChange)="colonne.niveauSensibilite = $event"></app-searchable-select></td>
+                <td><button type="button" class="icon-button" [disabled]="formulaire.colonnes.length <= 1" (click)="supprimerColonne(i)">Retirer</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="column-details" *ngFor="let colonne of formulaire.colonnes">
+          <summary>Détails de {{ colonne.nom || 'la colonne' }}</summary>
+          <div class="form-grid">
+            <div class="field"><label>Valeur par défaut</label><input [(ngModel)]="colonne.defaut" [name]="'defaut' + colonne.nom" /></div>
+            <div class="field"><label>Index</label><input [(ngModel)]="colonne.index" [name]="'index' + colonne.nom" /></div>
+            <div class="field field-full"><label>Description</label><input [(ngModel)]="colonne.description" [name]="'description' + colonne.nom" /></div>
+            <div class="field field-full"><label>Observation</label><input [(ngModel)]="colonne.observation" [name]="'observation' + colonne.nom" /></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="step-card" *ngIf="etape === 4">
+        <h2>Séquences et triggers</h2>
+        <div class="form-grid">
+          <div class="field"><label for="sequences">Séquence associée</label><input id="sequences" [(ngModel)]="formulaire.sequences" name="sequences" /></div>
+          <div class="field field-full"><label for="triggers">Triggers</label><textarea id="triggers" [(ngModel)]="formulaire.triggers" name="triggers" rows="4"></textarea></div>
+          <div class="field field-full">
+            <label for="script-vue">Script de la vue</label>
+            <textarea id="script-vue" [(ngModel)]="formulaire.viewScript" name="viewScript" rows="6" [disabled]="formulaire.typeObjet !== 'VIEW'"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <footer class="form-actions">
+        <button type="button" class="button-secondary" *ngIf="etape > 1" (click)="allerA(etape - 1)">Précédent</button>
+        <button type="button" class="button-primary" *ngIf="etape < 4" (click)="suivante()">Suivant</button>
+        <button type="submit" class="button-primary" *ngIf="etape === 4" [disabled]="enregistrementEnCours">
+          {{ enregistrementEnCours ? 'Enregistrement…' : 'Enregistrer l’objet' }}
+        </button>
+        <button type="button" class="text-button" (click)="annuler()">Annuler</button>
+      </footer>
+    </form>
+  </ng-container>
+</section>
