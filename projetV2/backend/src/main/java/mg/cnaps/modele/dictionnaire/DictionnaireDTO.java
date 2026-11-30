@@ -193,6 +193,42 @@ public final class DictionnaireDTO {
     /** Demande de rattachement d'une application en conception à une entrée du référentiel officiel. */
     public static class DemandeRattachementApplication {
         public String appCodeRef;
+        public Boolean forcer;
+    }
+
+    /** Résultat en lecture seule du contrôle Oracle avant rattachement. */
+    public static class ControleRattachement {
+        public String codeRef;
+        public String libelle;
+        public List<ObjetControleRattachement> objets = new ArrayList<>();
+        public ResumeControleRattachement resume = new ResumeControleRattachement();
+        public boolean oracleDisponible;
+        public String limiteVisibilite;
+    }
+
+    public static class ObjetControleRattachement {
+        public String schema;
+        public String nom;
+        public String type;
+        /** CONFORME | ECART | ABSENT | NON_VERIFIE */
+        public String resultat;
+        public List<String> differences = new ArrayList<>();
+        public int nombreColonnesEnEcart;
+    }
+
+    public static class ColonneDocumentee {
+        public String schema;
+        public String objet;
+        public String nom;
+        public String typeBase;
+        public String contrainte;
+    }
+
+    public static class ResumeControleRattachement {
+        public int conformes;
+        public int ecarts;
+        public int absents;
+        public int nonVerifies;
     }
 
     /** Application du catalogue unique. statut : EXISTANTE_NON_DOCUMENTEE | EXISTANTE_DOCUMENTEE | EN_CONCEPTION. */

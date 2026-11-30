@@ -14,6 +14,7 @@ export class SearchableSelectComponent {
   @Input() labelField = '';
   @Input() disabled = false;
   @Input() name = '';
+  @Input() id = '';
   @Output() valueChange = new EventEmitter<any>();
 
   ouvert = false;

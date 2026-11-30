@@ -2,6 +2,7 @@ package mg.cnaps.modele.dictionnaire;
 
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.Application;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.Colonne;
+import mg.cnaps.modele.dictionnaire.DictionnaireDTO.ColonneDocumentee;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.DetailObjet;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.FormulaireColonne;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.FormulaireObjet;
@@ -453,32 +454,16 @@ public class DictionnaireRepository {
      */
     @Transactional(readOnly = false)
     public int rattacherApplicationEnConception(String appIdFourni, String appCodeRefFourni) {
-        if (!colonneCodeRefDisponible()) {
-            throw new ResolutionApplication.ColonneCodeRefIndisponibleException(
-                    "La colonne IAM.DICO_DATA_TABLE.APP_CODE_REF n'est pas disponible ; l'application ne peut pas être rattachée.");
-        }
-
         String appId = CatalogueCalculateur.normaliserCode(appIdFourni);
         if (appId == null) {
             throw new IllegalArgumentException("Un APP_ID non vide est requis.");
         }
-        Reference reference = ResolutionApplication.validerCodeRef(appCodeRefFourni, referentielPourEcriture());
+        Reference reference = validerCibleRattachement(appId, appCodeRefFourni);
+        String codeRef = reference.code;
         Integer resultatComptage = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM IAM.DICO_DATA_TABLE WHERE UPPER(TRIM(APP_ID)) = ?",
                 Integer.class, appId);
         int nombreObjets = resultatComptage == null ? 0 : resultatComptage;
-
-        List<String> codesDejaAffectes = jdbc.query(
-                "SELECT DISTINCT UPPER(TRIM(APP_CODE_REF)) FROM IAM.DICO_DATA_TABLE "
-              + "WHERE UPPER(TRIM(APP_ID)) = ? AND APP_CODE_REF IS NOT NULL",
-                (rs, i) -> rs.getString(1), appId);
-        List<String> idsAssociesAuCodeRef = jdbc.query(
-                "SELECT DISTINCT UPPER(TRIM(APP_ID)) FROM IAM.DICO_DATA_TABLE "
-              + "WHERE UPPER(TRIM(APP_CODE_REF)) = ?",
-                (rs, i) -> rs.getString(1), reference.code);
-
-        String codeRef = ResolutionApplication.validerRattachementApplication(
-                appId, reference.code, nombreObjets, codesDejaAffectes, idsAssociesAuCodeRef);
         int objetsMisAJour = jdbc.update(
                 "UPDATE IAM.DICO_DATA_TABLE SET APP_CODE_REF = ? "
               + "WHERE UPPER(TRIM(APP_ID)) = ? "
@@ -491,6 +476,71 @@ public class DictionnaireRepository {
                     "Le rattachement a changé pendant l'opération ; recharge le catalogue avant de réessayer.");
         }
         return nombreObjets;
+    }
+
+    /** Valide en lecture seule la cible avec exactement les règles du rattachement. */
+    public Reference validerCibleRattachement(String appIdFourni, String appCodeRefFourni) {
+        if (!colonneCodeRefDisponible()) {
+            throw new ResolutionApplication.ColonneCodeRefIndisponibleException(
+                    "La colonne IAM.DICO_DATA_TABLE.APP_CODE_REF n'est pas disponible ; l'application ne peut pas être rattachée.");
+        }
+        String appId = CatalogueCalculateur.normaliserCode(appIdFourni);
+        if (appId == null) {
+            throw new IllegalArgumentException("Un APP_ID non vide est requis.");
+        }
+        Reference reference = ResolutionApplication.validerCodeRef(appCodeRefFourni, referentielPourEcriture());
+        Integer resultatComptage = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM IAM.DICO_DATA_TABLE WHERE UPPER(TRIM(APP_ID)) = ?",
+                Integer.class, appId);
+        int nombreObjets = resultatComptage == null ? 0 : resultatComptage;
+        List<String> codesDejaAffectes = jdbc.query(
+                "SELECT DISTINCT UPPER(TRIM(APP_CODE_REF)) FROM IAM.DICO_DATA_TABLE "
+              + "WHERE UPPER(TRIM(APP_ID)) = ? AND APP_CODE_REF IS NOT NULL",
+                (rs, i) -> rs.getString(1), appId);
+        List<String> idsAssociesAuCodeRef = jdbc.query(
+                "SELECT DISTINCT UPPER(TRIM(APP_ID)) FROM IAM.DICO_DATA_TABLE "
+              + "WHERE UPPER(TRIM(APP_CODE_REF)) = ?",
+                (rs, i) -> rs.getString(1), reference.code);
+        ResolutionApplication.validerRattachementApplication(
+                appId, reference.code, nombreObjets, codesDejaAffectes, idsAssociesAuCodeRef);
+        return reference;
+    }
+
+    /** Objets documentés d'un APP_ID exact, sans inclure les objets attachés par APP_CODE_REF. */
+    public List<Objet> objetsParAppId(String appIdFourni) {
+        String appId = CatalogueCalculateur.normaliserCode(appIdFourni);
+        return jdbc.query(
+                "SELECT UPPER(TRIM(SCHEMAS)), UPPER(TRIM(NOM_TABLE)), NVL(TYPE_OBJET, 'TABLE'), "
+              + "DESCRIPTION, FLAG_REF, (SELECT COUNT(*) FROM IAM.DICO_DATA_COLUMN c "
+              + "WHERE c.TABLE_ID = t.TABLE_ID AND NVL(c.ORDRE, 1) > 0) "
+              + "FROM IAM.DICO_DATA_TABLE t WHERE UPPER(TRIM(APP_ID)) = ? "
+              + "ORDER BY UPPER(TRIM(SCHEMAS)), UPPER(TRIM(NOM_TABLE))",
+                (rs, i) -> {
+                    Objet objet = new Objet(rs.getString(1), rs.getString(2), rs.getString(3),
+                            rs.getString(4), rs.getInt(6));
+                    objet.referentiel = "Y".equalsIgnoreCase(rs.getString(5));
+                    return objet;
+                }, appId);
+    }
+
+    /** Colonnes documentées des objets d'un APP_ID, chargées avec une seule requête. */
+    public List<ColonneDocumentee> colonnesDocumenteesParAppId(String appIdFourni) {
+        String appId = CatalogueCalculateur.normaliserCode(appIdFourni);
+        return jdbc.query(
+                "SELECT UPPER(TRIM(t.SCHEMAS)), UPPER(TRIM(t.NOM_TABLE)), "
+              + "UPPER(TRIM(c.COLUMN_NAME)), c.TYPES, c.CONTRAINTE "
+              + "FROM IAM.DICO_DATA_COLUMN c JOIN IAM.DICO_DATA_TABLE t ON t.TABLE_ID = c.TABLE_ID "
+              + "WHERE UPPER(TRIM(t.APP_ID)) = ? AND NVL(c.ORDRE, 1) > 0 "
+              + "ORDER BY UPPER(TRIM(t.SCHEMAS)), UPPER(TRIM(t.NOM_TABLE)), c.ORDRE, c.COLUMN_ID",
+                (rs, i) -> {
+                    ColonneDocumentee colonne = new ColonneDocumentee();
+                    colonne.schema = rs.getString(1);
+                    colonne.objet = rs.getString(2);
+                    colonne.nom = rs.getString(3);
+                    colonne.typeBase = rs.getString(4);
+                    colonne.contrainte = rs.getString(5);
+                    return colonne;
+                }, appId);
     }
 
     /** Objets documentés d'une application, avec leur statut CREE / NON_CREE. */

@@ -51,6 +51,33 @@ export interface ObjetCatalogue {
   description: string;
 }
 
+export type ResultatControleRattachement = 'CONFORME' | 'ECART' | 'ABSENT' | 'NON_VERIFIE';
+
+export interface ObjetControleRattachement {
+  schema: string;
+  nom: string;
+  type: 'TABLE' | 'VIEW';
+  resultat: ResultatControleRattachement;
+  differences: string[];
+  nombreColonnesEnEcart: number;
+}
+
+export interface ResumeControleRattachement {
+  conformes: number;
+  ecarts: number;
+  absents: number;
+  nonVerifies: number;
+}
+
+export interface ControleRattachement {
+  codeRef: string;
+  libelle: string;
+  objets: ObjetControleRattachement[];
+  resume: ResumeControleRattachement;
+  oracleDisponible: boolean;
+  limiteVisibilite: string;
+}
+
 /** Libellé affiché d'un statut d'application (les codes techniques restent côté code). */
 export function libelleStatutApplication(statut: StatutApplication): string {
   switch (statut) {

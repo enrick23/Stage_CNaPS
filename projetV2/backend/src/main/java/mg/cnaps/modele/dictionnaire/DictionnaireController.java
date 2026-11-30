@@ -2,6 +2,7 @@ package mg.cnaps.modele.dictionnaire;
 
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.Application;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.DemandeRattachementApplication;
+import mg.cnaps.modele.dictionnaire.DictionnaireDTO.ControleRattachement;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.DetailObjet;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.FicheApplication;
 import mg.cnaps.modele.dictionnaire.DictionnaireDTO.FormulaireObjet;
@@ -49,13 +50,16 @@ public class DictionnaireController {
 
     private final DictionnaireRepository repository;
     private final DictionnaireExcelService excel;
+    private final ControleRattachementService controleRattachement;
     private final List<String> schemasAutorises;
 
     public DictionnaireController(DictionnaireRepository repository,
                                   DictionnaireExcelService excel,
+                                  ControleRattachementService controleRattachement,
                                   @Value("${app.dictionnaire.schemas:DRH,TRESO,IAM,SIG}") String schemas) {
         this.repository = repository;
         this.excel = excel;
+        this.controleRattachement = controleRattachement;
         this.schemasAutorises = Arrays.stream(schemas.split(","))
                 .map(s -> s.trim().toUpperCase(Locale.ROOT))
                 .filter(s -> !s.isEmpty())
@@ -98,6 +102,17 @@ public class DictionnaireController {
         return repository.objetsCatalogue(code.trim());
     }
 
+    @GetMapping("/catalogue/applications/{appId}/rattachement/controle")
+    public ControleRattachement controlerRattachement(
+            @PathVariable String appId,
+            @RequestParam String codeRef) {
+        verifierAppIdRattachement(appId);
+        if (codeRef == null || codeRef.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Code de référentiel obligatoire");
+        }
+        return controleRattachement.controler(appId, codeRef);
+    }
+
     @GetMapping("/catalogue/applications/{code}/export")
     public ResponseEntity<byte[]> exporterApplication(@PathVariable String code) throws IOException {
         if (code == null || code.trim().isEmpty() || code.length() > 150) {
@@ -126,8 +141,17 @@ public class DictionnaireController {
         if (demande == null || demande.appCodeRef == null || demande.appCodeRef.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Code de référentiel obligatoire");
         }
+        verifierAppIdRattachement(appId);
+        ControleRattachement controle = controleRattachement.controler(appId, demande.appCodeRef);
+        ResolutionApplication.validerObjetsAbsents(controle.resume.absents, demande.forcer);
         int nombreObjets = repository.rattacherApplicationEnConception(appId, demande.appCodeRef);
         return ResponseEntity.ok(nombreObjets);
+    }
+
+    private static void verifierAppIdRattachement(String appId) {
+        if (appId == null || appId.trim().isEmpty() || appId.length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "APP_ID invalide");
+        }
     }
 
     @GetMapping("/schemas")

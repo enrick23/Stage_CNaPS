@@ -1,0 +1,125 @@
+<section class="rattacher-page">
+  <header class="page-heading">
+    <p class="eyebrow">Application en conception</p>
+    <h1>Rattacher au référentiel</h1>
+    <p *ngIf="application">{{ application.libelle }}</p>
+  </header>
+
+  <p class="notice notice-warning" role="status" *ngIf="!referentielDisponible">
+    Le référentiel est illisible. Le rattachement ne peut pas être confirmé tant que le référentiel reste indisponible.
+  </p>
+  <p class="notice notice-error" role="alert" *ngIf="erreur">{{ erreur }}</p>
+
+  <nav class="steps" aria-label="Étapes du rattachement">
+    <button type="button" [class.active]="etape === 1" [attr.aria-current]="etape === 1 ? 'step' : null">
+      1. Choisir le code
+    </button>
+    <button type="button" [class.active]="etape === 2" [attr.aria-current]="etape === 2 ? 'step' : null">
+      2. Contrôler
+    </button>
+    <button type="button" [class.active]="etape === 3" [attr.aria-current]="etape === 3 ? 'step' : null">
+      3. Confirmer
+    </button>
+  </nav>
+
+  <section class="step-card" *ngIf="etape === 1">
+    <h2>Choisir le code du référentiel</h2>
+    <div class="field">
+      <label for="code-ref">Application existante</label>
+      <app-searchable-select
+        id="code-ref"
+        name="codeRef"
+        [options]="optionsCodeRef"
+        valueField="code"
+        labelField="codeEtLibelle"
+        [value]="codeRefSelectionne"
+        placeholder="Sélectionner un code disponible"
+        searchPlaceholder="Rechercher une application…"
+        [disabled]="!referentielDisponible || rattachementEnCours"
+        (valueChange)="choisirCodeRef($event)">
+      </app-searchable-select>
+    </div>
+    <p class="field-help" *ngIf="referentielDisponible && !applicationsDisponibles.length">
+      Aucun code libre du référentiel n’est disponible.
+    </p>
+    <button type="button" class="button-primary" (click)="controler()"
+      [disabled]="!codeRefSelectionne || !referentielDisponible || controleEnCours">
+      {{ controleEnCours ? 'Contrôle en cours…' : 'Contrôler' }}
+    </button>
+  </section>
+
+  <section class="step-card" *ngIf="etape === 2">
+    <h2>Résultat du contrôle</h2>
+    <p class="state-message" role="status" aria-live="polite" *ngIf="controleEnCours">
+      Vérification des objets et de leurs colonnes dans Oracle…
+    </p>
+    <p class="notice notice-warning" role="status" *ngIf="controle && !controle.oracleDisponible">
+      Le catalogue Oracle est indisponible : les objets n’ont pas pu être vérifiés.
+    </p>
+    <p class="notice notice-warning" role="status" *ngIf="controle">
+      {{ controle.limiteVisibilite }}
+    </p>
+    <div class="table-scroll" *ngIf="controle">
+      <table class="control-table">
+        <thead><tr><th scope="col">Objet</th><th scope="col">Résultat</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let objet of controle.objets">
+            <td>{{ objet.schema }}.{{ objet.nom }}</td>
+            <td>
+              <span class="badge"
+                [class.badge-ok]="objet.resultat === 'CONFORME'"
+                [class.badge-diff]="objet.resultat === 'ECART'"
+                [class.badge-absent]="objet.resultat === 'ABSENT'"
+                [class.badge-unknown]="objet.resultat === 'NON_VERIFIE'">
+                {{ libelleResultat(objet.resultat, objet.nombreColonnesEnEcart) }}
+              </span>
+              <details *ngIf="objet.differences.length">
+                <summary>Détail des différences</summary>
+                <ul><li *ngFor="let difference of objet.differences">{{ difference }}</li></ul>
+              </details>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="state-message" *ngIf="controle">
+      {{ controle.resume.conformes }} conforme(s), {{ controle.resume.ecarts }} écart(s),
+      {{ controle.resume.absents }} absent(s) d’Oracle.
+    </p>
+    <p class="notice notice-warning" *ngIf="controleEchoue" role="status">
+      Le contrôle n’a pas pu être effectué. Le rattachement demandera une confirmation explicite et sera revalidé par le serveur.
+    </p>
+    <footer class="actions">
+      <button type="button" class="button-secondary" (click)="precedent()">Précédent</button>
+      <button type="button" class="button-primary" (click)="continuerVersConfirmation()"
+        [disabled]="controleEnCours">
+        Continuer vers la confirmation
+      </button>
+    </footer>
+  </section>
+
+  <section class="step-card" *ngIf="etape === 3">
+    <h2>Confirmer le rattachement</h2>
+    <p class="notice notice-warning" role="status">
+      Le rattachement ne peut pas être annulé depuis l’interface.
+    </p>
+    <label class="force-confirmation" *ngIf="confirmationForceRequise">
+      <input type="checkbox" [(ngModel)]="confirmerForcage" name="forcer" />
+      <span *ngIf="nombreAbsents">
+        Je confirme malgré {{ nombreAbsents }} objet(s) absent(s) d’Oracle.
+      </span>
+      <span *ngIf="!nombreAbsents">
+        Je confirme malgré l’impossibilité de vérifier les objets dans Oracle.
+      </span>
+    </label>
+    <p *ngIf="!confirmationForceRequise">
+      Le contrôle n’a révélé aucun objet absent d’Oracle.
+    </p>
+    <footer class="actions">
+      <button type="button" class="button-secondary" (click)="precedent()">Précédent</button>
+      <button type="button" class="button-primary" (click)="rattacher()" [disabled]="!peutRattacher">
+        {{ rattachementEnCours ? 'Rattachement…' : 'Rattacher à ' + codeRefSelectionne }}
+      </button>
+    </footer>
+  </section>
+</section>

@@ -7,6 +7,7 @@ import mg.cnaps.modele.dictionnaire.ResolutionApplication.ApplicationCatalogueIn
 import mg.cnaps.modele.dictionnaire.ResolutionApplication.ApplicationNonEnConceptionException;
 import mg.cnaps.modele.dictionnaire.ResolutionApplication.CodeRefDejaAssocieException;
 import mg.cnaps.modele.dictionnaire.ResolutionApplication.RattachementConcurrentException;
+import mg.cnaps.modele.dictionnaire.ResolutionApplication.ObjetsAbsentsException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,6 +48,14 @@ public class DictionnaireEcritureExceptionHandler {
     })
     public ResponseEntity<Map<String, String>> rattachementImpossible(IllegalStateException e) {
         return reponse(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(ObjetsAbsentsException.class)
+    public ResponseEntity<Map<String, String>> objetsAbsents(ObjetsAbsentsException e) {
+        Map<String, String> corps = new java.util.LinkedHashMap<>();
+        corps.put("code", e.code);
+        corps.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(corps);
     }
 
     private static ResponseEntity<Map<String, String>> reponse(HttpStatus statut, String message) {

@@ -17,6 +17,7 @@ export class ObjetsApplicationComponent implements OnInit, OnDestroy {
   objets: ObjetCatalogue[] = [];
   chargement = false;
   erreur: string | null = null;
+  messageRattachement: string | null = null;
   recherche = '';
   typeFiltre: '' | 'TABLE' | 'VIEW' = '';
   oracleFiltre: '' | 'CREE' | 'NON_CREE' = '';
@@ -34,6 +35,9 @@ export class ObjetsApplicationComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.abonnementRoute = this.route.queryParamMap.subscribe((params) => {
       this.recherche = params.get('q') || '';
+      this.messageRattachement = params.get('rattachement') === 'ok'
+        ? 'Application rattachée au référentiel.'
+        : null;
       const type = (params.get('type') || '').trim().toUpperCase();
       this.typeFiltre = type === 'TABLE' || type === 'VIEW' ? type as 'TABLE' | 'VIEW' : '';
       const oracle = (params.get('oracle') || '').trim().toUpperCase();

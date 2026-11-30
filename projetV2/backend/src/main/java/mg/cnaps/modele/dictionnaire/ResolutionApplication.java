@@ -89,6 +89,14 @@ public final class ResolutionApplication {
         return code;
     }
 
+    public static void validerObjetsAbsents(int nombreAbsents, Boolean forcer) {
+        if (nombreAbsents > 0 && !Boolean.TRUE.equals(forcer)) {
+            throw new ObjetsAbsentsException(
+                    "Le rattachement est refusé : " + nombreAbsents
+                            + " objet(s) documenté(s) sont absents d’Oracle. Confirmez explicitement le forçage.");
+        }
+    }
+
     public static ResolutionIdentite resoudreAppId(
             List<AppIdFrequence> appIdsExistants, Supplier<String> genererNouvelAppId) {
         Objects.requireNonNull(appIdsExistants, "La liste des APP_ID existants est obligatoire.");
@@ -202,6 +210,14 @@ public final class ResolutionApplication {
 
     public static final class RattachementConcurrentException extends IllegalStateException {
         public RattachementConcurrentException(String message) {
+            super(message);
+        }
+    }
+
+    public static final class ObjetsAbsentsException extends IllegalStateException {
+        public final String code = "OBJETS_ABSENTS";
+
+        public ObjetsAbsentsException(String message) {
             super(message);
         }
     }

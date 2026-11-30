@@ -1,6 +1,7 @@
 <div class="searchable-select" [class.open]="ouvert" [class.disabled]="disabled">
   <button type="button"
     class="selected-value"
+    [id]="id || null"
     [attr.aria-expanded]="ouvert"
     [attr.name]="name || null"
     [disabled]="disabled"

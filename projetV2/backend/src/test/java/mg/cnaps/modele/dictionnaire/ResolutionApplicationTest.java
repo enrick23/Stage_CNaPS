@@ -8,6 +8,7 @@ import mg.cnaps.modele.dictionnaire.ResolutionApplication.CodeRefDejaAssocieExce
 import mg.cnaps.modele.dictionnaire.ResolutionApplication.Reference;
 import mg.cnaps.modele.dictionnaire.ResolutionApplication.ReferentielIndisponibleException;
 import mg.cnaps.modele.dictionnaire.ResolutionApplication.ResolutionIdentite;
+import mg.cnaps.modele.dictionnaire.ResolutionApplication.ObjetsAbsentsException;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -143,6 +144,14 @@ class ResolutionApplicationTest {
     }
 
     @Test
+    void bloqueLesObjetsAbsentsSansForcageEtLesAccepteAvecForcage() {
+        assertThrows(ObjetsAbsentsException.class,
+                () -> ResolutionApplication.validerObjetsAbsents(2, false));
+        assertDoesNotThrow(() -> ResolutionApplication.validerObjetsAbsents(2, true));
+        assertDoesNotThrow(() -> ResolutionApplication.validerObjetsAbsents(0, false));
+    }
+
+    @Test
     void erreursDeCodeEtDeReferentielOntLesStatutsHttpAttendus() {
         DictionnaireEcritureExceptionHandler handler = new DictionnaireEcritureExceptionHandler();
 
@@ -157,6 +166,10 @@ class ResolutionApplicationTest {
         assertEquals(HttpStatus.CONFLICT,
                 handler.rattachementImpossible(
                         new ApplicationNonEnConceptionException("Statut incompatible")).getStatusCode());
+        assertEquals(HttpStatus.CONFLICT,
+                handler.objetsAbsents(new ObjetsAbsentsException("Objets absents")).getStatusCode());
+        assertEquals("OBJETS_ABSENTS",
+                handler.objetsAbsents(new ObjetsAbsentsException("Objets absents")).getBody().get("code"));
         assertEquals(HttpStatus.NOT_FOUND,
                 handler.applicationIntrouvable(
                         new ApplicationCatalogueIntrouvableException("Application inconnue")).getStatusCode());

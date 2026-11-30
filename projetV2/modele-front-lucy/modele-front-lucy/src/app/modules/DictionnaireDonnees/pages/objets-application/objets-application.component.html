@@ -6,6 +6,9 @@
     </a>
   </header>
 
+  <p class="notice notice-success" role="status" aria-live="polite" *ngIf="messageRattachement">
+    {{ messageRattachement }}
+  </p>
   <p class="state-message" role="status" aria-live="polite" *ngIf="chargement">Chargement des objets…</p>
   <div class="notice notice-error" role="alert" *ngIf="erreur">
     {{ erreur }}

@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
   ApplicationCatalogue,
+  ControleRattachement,
   ObjetCatalogue,
   ReponseCatalogue,
   StatutApplication,
@@ -406,14 +407,30 @@ export class CatalogueService {
    * Rattache tous les objets d'une application en conception à une entrée libre du référentiel.
    * La réponse est le nombre d'objets rattachés ; aucun appel d'écriture n'est émis en mode factice.
    */
-  rattacherApplication(appId: string, appCodeRef: string): Observable<number> {
+  controlerRattachement(appId: string, appCodeRef: string): Observable<ControleRattachement> {
+    if (UTILISER_DONNEES_FACTICES) {
+      return throwError(new Error('Le contrôle du rattachement n’est pas disponible avec le catalogue factice.'));
+    }
+
+    const params = new HttpParams().set('codeRef', (appCodeRef || '').trim().toUpperCase());
+    return this.http.get<ControleRattachement>(
+      `${this.apiUrl}/catalogue/applications/${encodeURIComponent((appId || '').trim())}/rattachement/controle`,
+      { params }
+    );
+  }
+
+  rattacherApplication(
+    appId: string,
+    appCodeRef: string,
+    forcer = false
+  ): Observable<number> {
     if (UTILISER_DONNEES_FACTICES) {
       return throwError(new Error('Le rattachement n’est pas disponible avec le catalogue factice.'));
     }
 
     return this.http.post<number>(
       `${this.apiUrl}/catalogue/applications/${encodeURIComponent((appId || '').trim())}/rattachement`,
-      { appCodeRef: (appCodeRef || '').trim().toUpperCase() }
+      { appCodeRef: (appCodeRef || '').trim().toUpperCase(), forcer }
     );
   }
 }
