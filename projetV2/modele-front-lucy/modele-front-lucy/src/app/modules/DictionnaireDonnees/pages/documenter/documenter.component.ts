@@ -172,15 +172,6 @@ export class DocumenterComponent implements OnInit, OnDestroy {
       : 0;
   }
 
-  choisirMode(mode: 'ia' | 'formulaire'): void {
-    const application = mode === 'ia' ? this.codeApplicationRef : this.appCodeConception;
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { mode, application: application || null },
-      queryParamsHandling: 'merge',
-    });
-  }
-
   choisirApplicationIa(code: string): void {
     this.codeApplicationRef = (code || '').trim().toUpperCase();
     this.analyseResultat = null;

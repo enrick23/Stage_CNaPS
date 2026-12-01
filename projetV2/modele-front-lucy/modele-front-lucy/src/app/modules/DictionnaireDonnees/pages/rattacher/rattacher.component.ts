@@ -148,7 +148,7 @@ export class RattacherComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => this.contexte.rafraichir(this.codeRefSelectionne).subscribe({
           next: () => this.router.navigate(
-            ['/dictionnaire', this.codeRefSelectionne, 'objets'],
+            ['/dictionnaire/consultation', this.codeRefSelectionne, 'objets'],
             { queryParams: { rattachement: 'ok' }, replaceUrl: true }
           ).then((navigue) => {
             this.rattachementEnCours = false;

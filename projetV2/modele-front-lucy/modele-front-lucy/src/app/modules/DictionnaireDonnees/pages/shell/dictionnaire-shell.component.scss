@@ -20,29 +20,6 @@
   @include theme.controls;
 }
 
-.dictionary-shell:not(.legacy-version) .dictionary-footer {
-  max-width: 1440px;
-  margin: 32px auto 0;
-  text-align: right;
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--t2);
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: underline;
-  }
-
-  a:hover {
-    color: var(--bd);
-  }
-}
-
-.dictionary-footer {
-  text-align: right;
-}
 
 @media (max-width: 520px) {
   .dictionary-shell:not(.legacy-version) {

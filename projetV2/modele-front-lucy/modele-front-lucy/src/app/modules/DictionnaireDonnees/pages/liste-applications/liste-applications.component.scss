@@ -204,6 +204,17 @@
   overflow: hidden;
 }
 
+.application-search {
+  margin-bottom: 16px;
+
+  > label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--t2);
+    font-size: 15px;
+  }
+}
+
 .table-scroll {
   overflow-x: auto;
 }
@@ -236,7 +247,7 @@
 
   span {
     color: var(--t2);
-    font-size: 15px;
+    font-size: 13px;
   }
 
   &:hover strong {

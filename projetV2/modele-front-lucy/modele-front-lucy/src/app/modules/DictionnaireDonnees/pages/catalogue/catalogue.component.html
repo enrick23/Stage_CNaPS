@@ -6,7 +6,7 @@
       <p class="page-intro">Parcours les applications et leurs objets documentés.</p>
     </div>
     <p>
-      <a class="button-primary" routerLink="/dictionnaire/nouvelle">
+      <a class="button-primary" routerLink="/dictionnaire/conception" [queryParams]="{ mode: 'formulaire' }">
         Nouvelle application
       </a>
     </p>
@@ -98,7 +98,7 @@
             <tbody>
               <tr *ngFor="let app of applicationsPaginees">
                 <td>
-                  <a class="application-link" [routerLink]="['/dictionnaire', app.code]">
+                  <a class="application-link" [routerLink]="['/dictionnaire/consultation', app.code]">
                     <strong>{{ app.code }}</strong>
                     <span>{{ app.libelle }}</span>
                   </a>
@@ -126,12 +126,12 @@
                 <td class="action-cell">
                   <a class="button-secondary"
                     *ngIf="estApplicationExistante(app.statut)"
-                    [routerLink]="['/dictionnaire', app.code, 'documenter']">
+                    [routerLink]="['/dictionnaire/generation']" [queryParams]="{ application: app.code, mode: 'ia' }">
                     Documenter avec l'IA
                   </a>
                   <a class="button-secondary"
                     *ngIf="app.statut === 'EN_CONCEPTION'"
-                    [routerLink]="['/dictionnaire', app.code, 'documenter']">
+                    [routerLink]="['/dictionnaire/generation']" [queryParams]="{ application: app.code, mode: 'ia' }">
                     Continuer la saisie
                   </a>
                 </td>

@@ -100,7 +100,7 @@
                 <td><input [(ngModel)]="colonne.taille" [name]="'colTaille' + i" aria-label="Taille" /></td>
                 <td><app-searchable-select [options]="contraintesDisponibles" [value]="colonne.contrainte" placeholder="Aucune" (valueChange)="colonne.contrainte = $event"></app-searchable-select></td>
                 <td><app-searchable-select [options]="niveauxSensibilite" valueField="valeur" labelField="libelle" [value]="colonne.niveauSensibilite" (valueChange)="colonne.niveauSensibilite = $event"></app-searchable-select></td>
-                <td><button type="button" class="icon-button" [disabled]="formulaire.colonnes.length <= 1" (click)="supprimerColonne(i)">Retirer</button></td>
+                <td><button type="button" class="button-remove" [disabled]="formulaire.colonnes.length <= 1" (click)="supprimerColonne(i)">Retirer</button></td>
               </tr>
             </tbody>
           </table>

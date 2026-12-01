@@ -48,7 +48,7 @@
         <ul *ngIf="fichiers.length">
           <li *ngFor="let fichier of fichiers; let i = index">
             {{ fichier.name }}
-            <button type="button" class="text-button" (click)="retirerFichier(i)">Retirer</button>
+            <button type="button" class="button-remove" (click)="retirerFichier(i)" [attr.aria-label]="'Retirer ' + fichier.name">Retirer</button>
           </li>
         </ul>
       </div>

@@ -1,8 +1,4 @@
 <div class="dictionary-shell" [class.legacy-version]="ancienneVersion">
   <router-outlet></router-outlet>
 
-  <footer class="dictionary-footer">
-    <a *ngIf="!ancienneVersion" routerLink="/dictionnaire/ancien">Ancienne version</a>
-    <a *ngIf="ancienneVersion" routerLink="/dictionnaire">Retour à la nouvelle version</a>
-  </footer>
 </div>

@@ -1,7 +1,7 @@
 <section class="liste-page">
   <header class="liste-heading">
     <h1>Dictionnaire de données</h1>
-    <a class="button-primary" routerLink="/dictionnaire/nouvelle">+ Nouvelle application</a>
+    <a class="button-primary" routerLink="/dictionnaire/conception" [queryParams]="{ mode: 'formulaire' }">+ Nouvelle application</a>
   </header>
 
   <p class="notice notice-warning" *ngIf="!chargement && !erreur && !referentielDisponible" role="status">
@@ -67,6 +67,19 @@
       </form>
 
       <div class="results">
+        <div class="application-search">
+          <label for="recherche-application">Rechercher une application</label>
+          <app-searchable-select
+            id="recherche-application"
+            [options]="applications"
+            valueField="code"
+            labelField="libelle"
+            placeholder="Sélectionner une application…"
+            searchPlaceholder="Rechercher par nom ou code…"
+            (valueChange)="selectionnerApplication($event)">
+          </app-searchable-select>
+        </div>
+
         <div class="empty-state" *ngIf="applicationsFiltrees.length === 0">
           <h2>Aucune application</h2>
           <p *ngIf="statutFiltre === 'EN_CONCEPTION' && !recherche.trim() && !schemaFiltre">
@@ -76,7 +89,7 @@
             Aucune application ne correspond aux critères sélectionnés.
           </p>
           <p>
-            <a class="button-primary" *ngIf="statutFiltre === 'EN_CONCEPTION'" routerLink="/dictionnaire/nouvelle">+ Nouvelle application</a>
+            <a class="button-primary" *ngIf="statutFiltre === 'EN_CONCEPTION'" routerLink="/dictionnaire/conception" [queryParams]="{ mode: 'formulaire' }">+ Nouvelle application</a>
             <button type="button" class="button-secondary" *ngIf="filtreActif" (click)="reinitialiser()">Réinitialiser les filtres</button>
           </p>
         </div>
@@ -95,9 +108,9 @@
               <tbody>
                 <tr *ngFor="let app of applicationsPaginees">
                   <td>
-                    <a class="application-link" [routerLink]="['/dictionnaire', app.code]">
-                      <strong>{{ app.code }}</strong>
-                      <span>{{ app.libelle }}</span>
+                    <a class="application-link" [routerLink]="['/dictionnaire/consultation', app.code]">
+                      <strong>{{ app.libelle }}</strong>
+                      <span>{{ app.code }}</span>
                     </a>
                   </td>
                   <td>

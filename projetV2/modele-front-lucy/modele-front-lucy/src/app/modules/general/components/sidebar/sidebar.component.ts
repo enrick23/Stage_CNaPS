@@ -8,7 +8,7 @@ declare interface RouteInfo {
   class: string;
 }
 export const ROUTES: RouteInfo[] = [
-  {
+  /*{
     path: 'services',
     title: 'SERVICES',
     icon: 'education_agenda-bookmark',
@@ -31,11 +31,29 @@ export const ROUTES: RouteInfo[] = [
     title: 'MATRICE DE REVUE',
     icon: 'education_paper',
     class: '',
+  }, */
+  {
+    path: 'dictionnaire/consultation',
+    title: 'CONSULTATION',
+    icon: 'business_chart-bar-32',
+    class: '',
   },
   {
-    path: 'dictionnaire',
-    title: 'DICTIONNAIRE DE DONNÉES',
-    icon: 'business_chart-bar-32',
+    path: 'dictionnaire/conception',
+    title: 'CONCEPTION',
+    icon: 'education_paper',
+    class: '',
+  },
+  {
+    path: 'dictionnaire/generation',
+    title: 'GÉNÉRATION',
+    icon: 'design_bullet-list-67',
+    class: '',
+  },
+  {
+    path: 'dictionnaire/export',
+    title: 'EXPORT',
+    icon: 'arrows-1_share-66',
     class: '',
   },
   

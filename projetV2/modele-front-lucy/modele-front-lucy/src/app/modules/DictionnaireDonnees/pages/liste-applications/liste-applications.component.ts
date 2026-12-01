@@ -126,7 +126,8 @@ export class ListeApplicationsComponent implements OnInit, OnDestroy {
       if (this.schemaFiltre && (app.schemas || []).indexOf(this.schemaFiltre) === -1) {
         return false;
       }
-      return !terme || this.normaliser(`${app.code} ${app.libelle}`).indexOf(terme) !== -1;
+      const codeEtLibelle = this.normaliser(`${app.code} ${app.libelle}`);
+      return !terme || codeEtLibelle.indexOf(terme) !== -1;
     });
   }
 
@@ -181,6 +182,12 @@ export class ListeApplicationsComponent implements OnInit, OnDestroy {
     this.synchroniserUrl();
   }
 
+  selectionnerApplication(code: string): void {
+    if (code) {
+      this.router.navigate(['/dictionnaire/consultation', code]);
+    }
+  }
+
   surSchema(valeur: string): void {
     this.schemaFiltre = valeur;
     this.pageCourante = 1;
@@ -220,9 +227,13 @@ export class ListeApplicationsComponent implements OnInit, OnDestroy {
   }
 
   cibleAction(app: ApplicationCatalogue): string[] {
-    return app.statut === 'EXISTANTE_DOCUMENTEE'
-      ? ['/dictionnaire', app.code]
-      : ['/dictionnaire', app.code, 'documenter'];
+    if (app.statut === 'EXISTANTE_DOCUMENTEE') {
+      return ['/dictionnaire/consultation', app.code];
+    }
+    if (app.statut === 'EN_CONCEPTION') {
+      return ['/dictionnaire/conception'];
+    }
+    return ['/dictionnaire/generation'];
   }
 
   private synchroniserUrl(): void {

@@ -1,7 +1,7 @@
 <section class="objets-page">
   <header class="objets-heading">
     <h1>Objets</h1>
-    <a class="button-primary" [routerLink]="['/dictionnaire', code, 'documenter']">
+    <a class="button-primary" [routerLink]="['/dictionnaire/generation']" [queryParams]="{ application: code, mode: 'ia' }">
       <span aria-hidden="true">+</span> Ajouter des objets
     </a>
   </header>
@@ -50,11 +50,11 @@
       </p>
       <a class="button-primary"
         *ngIf="statut === 'EXISTANTE_NON_DOCUMENTEE' || statut === 'EXISTANTE_DOCUMENTEE'"
-        [routerLink]="['/dictionnaire', code, 'documenter']">
+        [routerLink]="['/dictionnaire/generation']" [queryParams]="{ application: code, mode: 'ia' }">
         Documenter avec l’IA
       </a>
       <a class="button-primary" *ngIf="statut === 'EN_CONCEPTION'"
-        [routerLink]="['/dictionnaire', code, 'documenter']">
+        [routerLink]="['/dictionnaire/generation']" [queryParams]="{ application: code, mode: 'ia' }">
         Documenter le premier objet
       </a>
     </div>
@@ -80,7 +80,7 @@
             <tr *ngFor="let objet of objetsFiltres">
               <td>
                 <a class="object-link"
-                  [routerLink]="['/dictionnaire', code, 'objets', objet.schema, objet.nom]">
+                  [routerLink]="['/dictionnaire/consultation', code, 'objets', objet.schema, objet.nom]">
                   {{ objet.schema }}.{{ objet.nom }}
                 </a>
               </td>

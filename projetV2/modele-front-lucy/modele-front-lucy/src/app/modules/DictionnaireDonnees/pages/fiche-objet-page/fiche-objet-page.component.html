@@ -3,12 +3,12 @@
 
   <ng-container *ngIf="!chargement && introuvable">
     <p>L'objet « {{ schema }}.{{ objet }} » est introuvable dans le dictionnaire.</p>
-    <p><a [routerLink]="['/dictionnaire', application, 'objets']">Retour à l'application</a></p>
+    <p><a [routerLink]="['/dictionnaire/consultation', application, 'objets']">Retour à l'application</a></p>
   </ng-container>
 
   <ng-container *ngIf="!chargement && erreur">
     <p>{{ erreur }}</p>
-    <p><a [routerLink]="['/dictionnaire', application, 'objets']">Retour à l'application</a></p>
+    <p><a [routerLink]="['/dictionnaire/consultation', application, 'objets']">Retour à l'application</a></p>
   </ng-container>
 
   <p *ngIf="message">{{ message }}</p>

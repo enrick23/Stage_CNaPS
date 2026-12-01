@@ -1,11 +1,5 @@
 <section class="application-layout">
   <ng-container *ngIf="etat$ | async as etat">
-    <nav class="breadcrumb" aria-label="Fil d'Ariane">
-      <a routerLink="/dictionnaire">Applications</a>
-      <span aria-hidden="true">›</span>
-      <span>{{ etat.application ? etat.application.libelle : etat.code }}</span>
-    </nav>
-
     <p class="notice notice-warning" role="status"
       *ngIf="!etat.chargement && (!etat.referentielDisponible || !etat.catalogueOracleDisponible)">
       <ng-container *ngIf="!etat.referentielDisponible">
@@ -22,14 +16,17 @@
       <p>{{ etat.erreur }}</p>
       <p>
         <button type="button" class="button-secondary" (click)="recharger()">Réessayer</button>
-        <a class="button-secondary" routerLink="/dictionnaire">Retour aux applications</a>
+        <a class="button-secondary" routerLink="/dictionnaire/consultation">Retour au catalogue</a>
       </p>
     </div>
 
     <div class="state-message" role="alert" *ngIf="!etat.chargement && !etat.erreur && !etat.application">
       <p>Aucune application trouvée avec le code « {{ etat.code }} ».</p>
-      <p><a class="button-secondary" routerLink="/dictionnaire">Retour aux applications</a></p>
+      <p><a class="button-secondary" routerLink="/dictionnaire/consultation">Retour au catalogue</a></p>
     </div>
+
+    <a class="button-secondary catalog-back" *ngIf="etat.application"
+      routerLink="/dictionnaire/consultation">Retour au catalogue</a>
 
     <div class="application-grid" *ngIf="etat.application as app">
       <aside class="side-card">
@@ -42,14 +39,14 @@
         <p class="side-summary">{{ resume(app) }}</p>
 
         <nav class="side-menu" aria-label="Sections de l’application">
-          <a [routerLink]="['/dictionnaire', app.code, 'objets']" routerLinkActive #rlaObjets="routerLinkActive"
+          <a [routerLink]="['/dictionnaire/consultation', app.code, 'objets']" routerLinkActive #rlaObjets="routerLinkActive"
             [attr.aria-current]="rlaObjets.isActive ? 'page' : null">Objets</a>
-          <a [routerLink]="['/dictionnaire', app.code, 'documenter']" routerLinkActive #rlaDoc="routerLinkActive"
+          <a [routerLink]="['/dictionnaire/generation']" [queryParams]="{ application: app.code, mode: 'ia' }" routerLinkActive #rlaDoc="routerLinkActive"
             [attr.aria-current]="rlaDoc.isActive ? 'page' : null">Documenter</a>
-          <a *ngIf="app.statut === 'EN_CONCEPTION'" [routerLink]="['/dictionnaire', app.code, 'rattacher']"
+          <a *ngIf="app.statut === 'EN_CONCEPTION'" [routerLink]="['/dictionnaire/conception', 'rattacher']"
             routerLinkActive #rlaRatt="routerLinkActive"
             [attr.aria-current]="rlaRatt.isActive ? 'page' : null">Rattacher</a>
-          <a [routerLink]="['/dictionnaire', app.code, 'export']" routerLinkActive #rlaExp="routerLinkActive"
+          <a [routerLink]="['/dictionnaire/export']" [queryParams]="{ application: app.code }" routerLinkActive #rlaExp="routerLinkActive"
             [attr.aria-current]="rlaExp.isActive ? 'page' : null">Export</a>
         </nav>
       </aside>

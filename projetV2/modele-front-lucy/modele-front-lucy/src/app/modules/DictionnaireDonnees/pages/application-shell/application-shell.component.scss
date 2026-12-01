@@ -12,21 +12,6 @@
   @include theme.controls;
 }
 
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 16px;
-  color: var(--t2);
-  font-size: 13px;
-
-  a {
-    color: var(--b);
-    text-decoration: underline;
-  }
-}
-
 .notice {
   @include theme.alert;
   margin: 0 0 16px;
@@ -131,6 +116,14 @@
 .button-secondary {
   @include theme.secondary-button;
   min-height: 44px;
+}
+
+.catalog-back {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0 0 16px auto;
+  text-decoration: none;
 }
 
 .application-content {

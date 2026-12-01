@@ -97,8 +97,8 @@ export class FicheObjetPageComponent implements OnInit, OnDestroy {
   }
 
   editer(): void {
-    this.router.navigate(['/dictionnaire', this.application, 'documenter'], {
-      queryParams: { objet: `${this.schema}.${this.objet}` },
+    this.router.navigate(['/dictionnaire/conception'], {
+      queryParams: { mode: 'formulaire', objet: `${this.schema}.${this.objet}`, application: this.application },
     });
   }
 
@@ -133,7 +133,7 @@ export class FicheObjetPageComponent implements OnInit, OnDestroy {
       return;
     }
     this.message = null;
-    this.router.navigate(['/dictionnaire', code, 'objets', s, t], { queryParams: { onglet: 'colonnes' } });
+    this.router.navigate(['/dictionnaire/consultation', code, 'objets', s, t], { queryParams: { onglet: 'colonnes' } });
   }
 
   private charger(): void {

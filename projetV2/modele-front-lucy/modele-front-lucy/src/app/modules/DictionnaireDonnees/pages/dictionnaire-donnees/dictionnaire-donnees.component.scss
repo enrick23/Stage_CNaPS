@@ -606,16 +606,23 @@ textarea.form-input{height:auto;padding:8px 10px;font-family:var(--font-cnaps);r
   font-size: 10.5px;
 }
 .btn-remove-chip {
-  background: none;
-  border: none;
-  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #fecdd3;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #be123c;
   cursor: pointer;
-  font-size: 11px;
-  padding: 0 2px;
+  font-size: 10px;
+  padding: 0;
   font-weight: 700;
 }
 .btn-remove-chip:hover {
-  color: #dc2626;
+  border-color: #fda4af;
+  background: #ffe4e6;
 }
 
 /* Éditeur de code */

@@ -1,10 +1,4 @@
 <section class="documenter-page">
-  <nav class="breadcrumb" aria-label="Fil d'Ariane">
-    <a routerLink="/dictionnaire">Catalogue</a>
-    <span aria-hidden="true">/</span>
-    <span>Documenter</span>
-  </nav>
-
   <header class="page-heading">
     <div>
       <p class="eyebrow">Dictionnaire de données</p>
@@ -13,25 +7,8 @@
         L'assistant IA aide à documenter une application déjà utilisée. Le formulaire sert à concevoir une nouvelle application avant sa création.
       </p>
     </div>
-    <a class="button-secondary" routerLink="/dictionnaire">Retour au catalogue</a>
+    <a class="button-secondary" routerLink="/dictionnaire/consultation">Retour au catalogue</a>
   </header>
-
-  <nav class="mode-tabs" aria-label="Choisir le parcours de documentation">
-    <button type="button" [class.active]="mode === 'ia'" (click)="choisirMode('ia')">
-      <span class="mode-number">01</span>
-      <span>
-        <strong>Application existante</strong>
-        <small>Documenter avec l'IA</small>
-      </span>
-    </button>
-    <button type="button" [class.active]="mode === 'formulaire'" (click)="choisirMode('formulaire')">
-      <span class="mode-number">02</span>
-      <span>
-        <strong>Nouvelle application</strong>
-        <small>Concevoir en 4 étapes</small>
-      </span>
-    </button>
-  </nav>
 
   <p class="notice notice-error" *ngIf="erreurAction" role="alert">{{ erreurAction }}</p>
   <p class="notice notice-success" *ngIf="succesMessage" role="status">{{ succesMessage }}</p>
@@ -117,7 +94,7 @@
             <ul class="file-list" *ngIf="fichiersSelectionnes.length">
               <li *ngFor="let fichier of fichiersSelectionnes; let i = index">
                 <span>{{ fichier.name }} <small>({{ (fichier.size / 1024).toFixed(1) }} Ko)</small></span>
-                <button type="button" class="icon-button" (click)="retirerFichier(i)" [attr.aria-label]="'Retirer ' + fichier.name">
+                <button type="button" class="button-remove" (click)="retirerFichier(i)" [attr.aria-label]="'Retirer ' + fichier.name">
                   Retirer
                 </button>
               </li>
@@ -200,8 +177,8 @@
             <div class="selection-actions" *ngIf="analyseResultat.objets.length">
               <span>{{ nombreObjetsSelectionnes }} objet(s) sélectionné(s)</span>
               <div>
-                <button type="button" class="text-button" (click)="selectionnerTousLesObjets()">Tout sélectionner</button>
-                <button type="button" class="text-button" (click)="deselectionnerTousLesObjets()">Tout désélectionner</button>
+                <button type="button" class="button-secondary selection-action" (click)="selectionnerTousLesObjets()">Tout sélectionner</button>
+                <button type="button" class="button-secondary selection-action" (click)="deselectionnerTousLesObjets()">Tout désélectionner</button>
               </div>
             </div>
 
@@ -406,7 +383,7 @@
                 <td><input [name]="'colDescription' + i" [(ngModel)]="colonne.description" aria-label="Description de la colonne" /></td>
                 <td><input [name]="'colIndex' + i" [(ngModel)]="colonne.index" aria-label="Index" /></td>
                 <td><input [name]="'colObservation' + i" [(ngModel)]="colonne.observation" aria-label="Observation" /></td>
-                <td><button type="button" class="icon-button" [disabled]="formColonnes.length <= 1"
+                <td><button type="button" class="button-remove" [disabled]="formColonnes.length <= 1"
                   (click)="supprimerColonne(i)" [attr.aria-label]="'Supprimer la colonne ' + (i + 1)">Retirer</button></td>
               </tr>
             </tbody>
@@ -441,7 +418,7 @@
       </section>
 
       <footer class="form-actions">
-        <button type="button" class="button-secondary" routerLink="/dictionnaire">Annuler</button>
+        <button type="button" class="button-secondary" routerLink="/dictionnaire/consultation">Annuler</button>
         <button type="submit" class="button-primary" [disabled]="enregistrementFormulaireEnCours || !!erreurSchemas">
           {{ enregistrementFormulaireEnCours ? 'Enregistrement…' : 'Enregistrer cet objet' }}
         </button>

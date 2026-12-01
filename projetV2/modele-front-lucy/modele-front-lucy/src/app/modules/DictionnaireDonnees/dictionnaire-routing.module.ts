@@ -12,6 +12,7 @@ import { RattacherComponent } from './pages/rattacher/rattacher.component';
 import { ExportApplicationComponent } from './pages/export-application/export-application.component';
 import { NouvelleApplicationComponent } from './pages/nouvelle-application/nouvelle-application.component';
 import { RedirectionDocumenterComponent } from './pages/redirection-documenter/redirection-documenter.component';
+import { ExportComponent } from './pages/export/export.component';
 
 const routes: Routes = [
   {
@@ -19,7 +20,11 @@ const routes: Routes = [
     component: DictionnaireShellComponent,
     children: [
       // Les segments réservés sont déclarés AVANT le paramètre :application (voir SEGMENTS_RESERVES).
-      { path: '', component: ListeApplicationsComponent, pathMatch: 'full' },
+      { path: '', redirectTo: 'consultation', pathMatch: 'full' },
+      { path: 'consultation', component: ListeApplicationsComponent },
+      { path: 'conception', component: NouvelleApplicationComponent },
+      { path: 'generation', component: NouvelleApplicationComponent },
+      { path: 'export', component: ExportComponent },
       { path: 'nouvelle', component: NouvelleApplicationComponent },
       // Ancienne page conservée telle quelle pendant la migration
       { path: 'ancien', component: DictionnaireDonneesComponent },
@@ -28,7 +33,6 @@ const routes: Routes = [
       { path: 'catalogue', redirectTo: '', pathMatch: 'full' },
       { path: 'catalogue/:application', redirectTo: ':application', pathMatch: 'full' },
       { path: 'catalogue/:application/:schema/:objet', redirectTo: ':application/objets/:schema/:objet', pathMatch: 'full' },
-      { path: 'export', redirectTo: '', pathMatch: 'full' },
       // Ancien /documenter?mode=ia|formulaire&application=X
       { path: 'documenter', component: RedirectionDocumenterComponent },
 

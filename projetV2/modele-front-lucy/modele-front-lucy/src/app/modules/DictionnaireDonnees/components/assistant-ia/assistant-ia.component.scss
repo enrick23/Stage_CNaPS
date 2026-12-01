@@ -33,7 +33,9 @@
 .field input, .field textarea { min-height: 44px; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; }
 .button-primary { @include theme.primary-button; min-height: 44px; }
 .button-secondary { @include theme.secondary-button; min-height: 44px; }
-.text-button { min-height: 44px; border: 0; background: transparent; color: var(--bd); font-weight: 700; }
+.button-remove { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 11px; border: 1px solid #fecdd3; border-radius: 7px; background: #fff1f2; color: #be123c; font-size: 12px; font-weight: 700;
+  &:hover { border-color: #fda4af; background: #ffe4e6; }
+}
 .table-scroll { overflow-x: auto; }
 .verify-table { @include theme.data-table; min-width: 700px; label { min-height: 44px; display: flex; align-items: center; gap: 8px; } input { width: 18px; height: 18px; accent-color: var(--b); } }
 .badge { @include theme.badge; }

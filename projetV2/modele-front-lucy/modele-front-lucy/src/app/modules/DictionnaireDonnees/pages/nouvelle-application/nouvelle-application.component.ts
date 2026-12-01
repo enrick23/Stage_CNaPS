@@ -10,7 +10,6 @@ import { Subscription } from 'rxjs';
   selector: 'app-dictionnaire-nouvelle-application',
   template: `
     <section class="nouvelle-application">
-      <nav aria-label="Fil d'Ariane"><a routerLink="/dictionnaire">Applications</a> › Nouvelle application</nav>
       <app-dictionnaire-documenter *ngIf="pret"></app-dictionnaire-documenter>
     </section>
   `,
@@ -23,11 +22,15 @@ export class NouvelleApplicationComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.abonnement = this.route.queryParamMap.subscribe((params) => {
-      if (params.get('mode') !== 'formulaire') {
+      const modeRoute = this.route.snapshot.data.mode as 'ia' | 'formulaire' | undefined;
+      const mode: 'ia' | 'formulaire' = modeRoute
+        || (params.get('mode') === 'ia' ? 'ia' : 'formulaire');
+
+      if (params.get('mode') !== mode) {
         this.pret = false;
         this.router.navigate([], {
           relativeTo: this.route,
-          queryParams: { mode: 'formulaire' },
+          queryParams: { mode },
           queryParamsHandling: 'merge',
           replaceUrl: true,
         });

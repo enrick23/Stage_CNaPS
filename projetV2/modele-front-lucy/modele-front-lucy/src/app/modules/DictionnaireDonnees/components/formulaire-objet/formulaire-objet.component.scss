@@ -56,7 +56,10 @@
 .button-primary { @include theme.primary-button; min-height: 44px; }
 .button-secondary { @include theme.secondary-button; min-height: 44px; }
 .text-button { min-height: 44px; border: 0; background: transparent; color: var(--bd); font-weight: 700; }
-.icon-button { min-height: 44px; border: 0; background: transparent; color: #b91c1c; }
+.button-remove { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 11px; border: 1px solid #fecdd3; border-radius: 7px; background: #fff1f2; color: #be123c; font-size: 12px; font-weight: 700;
+  &:hover:not(:disabled) { border-color: #fda4af; background: #ffe4e6; }
+  &:disabled { cursor: not-allowed; opacity: .5; }
+}
 .success-state { @include theme.card; padding: 38px 20px; text-align: center; }
 .success-icon { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; background: #dcfce7; color: #166534; font-size: 28px; }
 .success-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
