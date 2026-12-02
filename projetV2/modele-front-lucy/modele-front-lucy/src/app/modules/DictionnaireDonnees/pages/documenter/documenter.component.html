@@ -207,19 +207,39 @@
                     [attr.aria-label]="'Complétude : ' + propose.completude + ' pour cent'"></progress>
                   <strong>{{ propose.completude }} %</strong>
                 </div>
-                <details>
-                  <summary>Voir les colonnes, sources et alertes</summary>
-                  <div class="column-preview" *ngIf="propose.formulaire.colonnes.length">
-                    <div *ngFor="let colonne of propose.formulaire.colonnes">
-                      <code>{{ colonne.nom }}</code>
-                      <span>{{ colonne.typeBase }}<ng-container *ngIf="colonne.taille">({{ colonne.taille }})</ng-container></span>
-                      <span>{{ colonne.description || 'Description à compléter' }}</span>
-                    </div>
+                <details class="object-details">
+                  <summary>
+                    <span>Colonnes, sources et alertes</span>
+                    <span class="details-toggle" aria-hidden="true"></span>
+                  </summary>
+                  <div class="object-details-content">
+                    <section class="detail-section" *ngIf="propose.formulaire.colonnes.length">
+                      <h3>Colonnes détectées <span>{{ propose.formulaire.colonnes.length }}</span></h3>
+                      <div class="column-preview">
+                        <div class="column-preview-row" *ngFor="let colonne of propose.formulaire.colonnes">
+                          <code>{{ colonne.nom }}</code>
+                          <span class="column-type">
+                            {{ colonne.typeBase }}<ng-container *ngIf="colonne.taille">({{ colonne.taille }})</ng-container>
+                          </span>
+                          <span class="column-description">{{ colonne.description || 'Description à compléter' }}</span>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="detail-section" *ngIf="propose.sources.length">
+                      <h3>Sources</h3>
+                      <ul class="source-list">
+                        <li *ngFor="let source of propose.sources">{{ source }}</li>
+                      </ul>
+                    </section>
+
+                    <section class="detail-section alerts-section" *ngIf="propose.alertes.length">
+                      <h3>Alertes à vérifier</h3>
+                      <ul class="object-alerts">
+                        <li *ngFor="let alerte of propose.alertes">{{ alerte }}</li>
+                      </ul>
+                    </section>
                   </div>
-                  <p class="field-help" *ngIf="propose.sources.length">Sources : {{ propose.sources.join(', ') }}</p>
-                  <ul class="object-alerts" *ngIf="propose.alertes.length">
-                    <li *ngFor="let alerte of propose.alertes">{{ alerte }}</li>
-                  </ul>
                 </details>
               </article>
             </div>

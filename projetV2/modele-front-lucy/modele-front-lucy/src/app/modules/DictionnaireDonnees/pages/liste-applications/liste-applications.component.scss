@@ -83,44 +83,36 @@
   min-height: 44px;
   padding: 20px 22px;
   border-left-width: 4px;
+  border-color: #d5e5f4;
+  border-left-color: #0b5cad;
+  background: linear-gradient(110deg, #edf6fd 0%, #f7fbff 52%, #fff 100%);
   color: #1e293b;
   text-align: left;
   cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
 
   &:hover {
-    background: #f8fbff;
+    border-color: #b7d2eb;
+    border-left-color: #0b5cad;
+    background: linear-gradient(110deg, #e4f1fc 0%, #f2f8fe 52%, #fff 100%);
   }
 
   &[aria-pressed='true'] {
-    box-shadow: 0 0 0 2px var(--b);
+    border-color: #0b5cad;
+    box-shadow: 0 0 0 2px rgba(11, 92, 173, .16);
   }
 }
 
 .kpi-label {
-  color: var(--t2);
+  color: #527297;
   font-size: 15px;
 }
 
 .kpi-value {
+  color: #0b5cad;
   font-size: 32px;
   font-weight: 700;
   line-height: 1.2;
-}
-
-.kpi-total {
-  border-left-color: #0b5cad;
-}
-
-.kpi-documented {
-  border-left-color: #166534;
-}
-
-.kpi-todo {
-  border-left-color: #475569;
-}
-
-.kpi-design {
-  border-left-color: #b45309;
 }
 
 // --- Grille filtres + tableau ---
