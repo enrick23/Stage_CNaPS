@@ -1,14 +1,28 @@
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
 public class TestJdbc {
   public static void main(String[] args) throws Exception {
-    String url = "jdbc:oracle:thin:@//192.168.1.100:1521/m20";
-    String user = "DEV_DEPL";
-    String pass = "DEV04";
-    Connection c = DriverManager.getConnection(url, user, pass);
-    String sql = "SELECT 1 FROM DUAL";
-    try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-      while (rs.next()) System.out.println(rs.getInt(1));
+    String url = requireEnv("DB_URL");
+    String user = requireEnv("DB_USERNAME");
+    String password = requireEnv("DB_PASSWORD");
+
+    try (Connection connection = DriverManager.getConnection(url, user, password);
+         PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM DUAL");
+         ResultSet results = statement.executeQuery()) {
+      while (results.next()) {
+        System.out.println(results.getInt(1));
+      }
     }
-    c.close();
+  }
+
+  private static String requireEnv(String name) {
+    String value = System.getenv(name);
+    if (value == null || value.isBlank()) {
+      throw new IllegalStateException("Set the " + name + " environment variable before running this utility.");
+    }
+    return value;
   }
 }

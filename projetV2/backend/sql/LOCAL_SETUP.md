@@ -30,13 +30,23 @@ Les scripts `local_drh.sql` et `local_treso.sql` accordent les droits correspond
 
 ## Connexion de l'application
 
-Modifier localement `src/main/resources/application.properties` pour viser le service Oracle local (hôte, port et service/PDB), puis renseigner l'utilisateur et le mot de passe locaux de `DEV_DEPL`. Ne pas remplacer les identifiants du serveur partagé par des identifiants locaux dans une configuration destinée au dépôt.
+La configuration Oracle est fournie à l'application par les variables d'environnement `DB_URL`, `DB_USERNAME` et `DB_PASSWORD`. `DB_POOL_MAX` est facultative (5 par défaut). Le fichier `.env.example` documente les noms de variables, mais Spring Boot ne charge pas automatiquement un fichier `.env` : configurez ces variables dans votre environnement local ou dans le gestionnaire de secrets du serveur avant de lancer l'application. Ne stockez jamais de véritable identifiant dans les fichiers suivis par Git.
+
+Exemple PowerShell (remplacer les valeurs localement, sans les committer) :
+
+```powershell
+$env:DB_URL = "jdbc:oracle:thin:@//<HOTE>:1521/<SERVICE>"
+$env:DB_USERNAME = "<UTILISATEUR>"
+$env:DB_PASSWORD = "<MOT_DE_PASSE>"
+```
+
+Le compte d'exécution doit avoir uniquement les droits Oracle nécessaires. Pour le dictionnaire, il ne doit recevoir que `SELECT`, `INSERT` et `UPDATE` sur les tables `IAM.DICO_DATA_*`.
 
 Les données d'essai permettent de tester une direction, un service, une fonction, un agent, une section et une application. Elles peuvent être supprimées ou remplacées après validation.
 
 
 -- 1. Créer l'utilisateur (définir le mot de passe et l'espace de table par défaut)
-CREATE USER TRESO IDENTIFIED BY "tafita"
+CREATE USER TRESO IDENTIFIED BY "<MOT_DE_PASSE>"
 DEFAULT TABLESPACE USERS
 TEMPORARY TABLESPACE TEMP;
 
